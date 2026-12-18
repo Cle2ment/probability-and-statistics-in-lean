@@ -1,0 +1,5 @@
+name = "probability-and-statistics"
+defaultTargets = ["Probability"]
+
+[[lean_lib]]
+name = "Probability"
