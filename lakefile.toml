@@ -3,3 +3,4 @@ defaultTargets = ["Probability"]
 
 [[lean_lib]]
 name = "Probability"
+srcDir = "src"

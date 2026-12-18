@@ -4,7 +4,7 @@
 
 ```powershell
 lake build
-lake env lean Check.lean
+lake env lean tests/Check.lean
 ```
 
 第一条命令检查通用定理，第二条检查具体反例并列出定理依赖的公理。
@@ -19,7 +19,7 @@ lake env lean Check.lean
 D(X + Y) = D(X) + D(Y) + 2 Cov(X,Y).
 ```
 
-[Probability.lean](Probability.lean) 用有限个带权结果表示分布，权重非负且总和为 1。
+[src/Probability.lean](src/Probability.lean) 用有限个带权结果表示分布，权重非负且总和为 1。
 权重和随机变量都取有理数，因此没有浮点舍入。证明对任意长度的表成立，
 不涵盖一般实值连续分布。
 
@@ -27,7 +27,7 @@ D(X + Y) = D(X) + D(Y) + 2 Cov(X,Y).
 2. `variance_add` 先把和的均值拆开，再逐项展开中心化后的平方。
 3. `variance_add_of_uncorrelated` 只在协方差为零时消去交叉项，不需要独立性。
 
-[Check.lean](Check.lean) 取一次公平抛硬币的正面指示变量 X，令 Y = X。
+[tests/Check.lean](tests/Check.lean) 取一次公平抛硬币的正面指示变量 X，令 Y = X。
 此时 D(X) = 1/4，D(X + X) = 1，而 D(X) + D(X) = 1/2。
 第三个 `example` 证明这两者不等。把它的 `≠` 临时改成 `=`，
 重跑第二条命令即可看到 Lean 拒绝错误命题；试完请改回。
