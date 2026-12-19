@@ -8,3 +8,4 @@ import Probability.RealMoments
 import Probability.WeakLaw
 import Probability.Fluctuations
 import Probability.CentralLimit
+import Probability.Slutsky

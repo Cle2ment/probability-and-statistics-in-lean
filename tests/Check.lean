@@ -222,3 +222,37 @@ example (h₂ : MemLp (X 0) 2 μ) (hi : iIndepFun X μ)
   simpa only [standardized, hm, hs, div_eq_mul_inv, one_mul, inv_inv, mul_comm] using h
 
 end CentralLimit
+
+#print axioms RealValued.inv_tendstoInMeasure
+#print axioms RealValued.slutsky_div
+#print axioms RealValued.normal_band_limit
+
+section Slutsky
+
+open Probability.RealValued MeasureTheory ProbabilityTheory Filter
+open scoped Topology
+
+variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+
+-- 分母在第一项为零，此后恒为二；只需极限不为零。
+example (Y : Ω → ℝ) (hY : AEMeasurable Y μ) :
+    TendstoInDistribution (fun (n : ℕ) ω => Y ω / (if n = 0 then 0 else 2))
+      atTop (fun ω => Y ω / 2) (fun _ => μ) μ := by
+  have hd : TendstoInMeasure μ (fun (n : ℕ) _ => if n = 0 then (0 : ℝ) else 2)
+      atTop (fun _ => 2) := by
+    apply tendstoInMeasure_of_tendsto_ae (fun _ => aestronglyMeasurable_const)
+    refine Eventually.of_forall fun _ => tendsto_const_nhds.congr' ?_
+    filter_upwards [eventually_gt_atTop 0] with n hn
+    simp [hn.ne']
+  exact slutsky_div (tendstoInDistribution_const hY) hd (by norm_num)
+    (fun _ => aemeasurable_const)
+
+-- 半宽趋于零时，即使统计量在有限样本下有原子，落入闭带的概率也趋于零。
+example {X Y : ℕ → Ω → ℝ}
+    (hX : TendstoInDistribution X atTop id (fun _ => μ) (gaussianReal 0 1))
+    (hY : TendstoInMeasure μ Y atTop (fun _ => 0)) (hm : ∀ n, AEMeasurable (Y n) μ) :
+    Tendsto (fun n => μ {ω | |X n ω| ≤ Y n ω}) atTop (𝓝 0) := by
+  have : NullSingletonClass (gaussianReal 0 1) := nullSingletonClass_gaussianReal one_ne_zero
+  simpa using normal_band_limit hX hY hm
+
+end Slutsky
