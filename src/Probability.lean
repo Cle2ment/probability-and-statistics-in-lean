@@ -6,3 +6,4 @@ import Probability.Efficiency
 import Probability.Decision
 import Probability.Sufficiency
 import Probability.Testing
+import Probability.Distributions
