@@ -7,3 +7,4 @@ import Probability.Testing.Binomial
 import Probability.Testing.Exact
 import Probability.Testing.Randomization
 import Probability.Testing.Nonexistence
+import Probability.Testing.Realizability
