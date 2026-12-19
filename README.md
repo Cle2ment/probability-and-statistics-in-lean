@@ -47,7 +47,7 @@ lake test
 两个随机变量相加时，和的方差还取决于它们的协方差：
 
 $$
-\operatorname{Var}(X+Y)=\operatorname{Var}(X)+\operatorname{Var}(Y)+2\operatorname{Cov}(X,Y).
+\mathrm{Var}(X+Y)=\mathrm{Var}(X)+\mathrm{Var}(Y)+2\mathrm{Cov}(X,Y).
 $$
 
 [Basic.lean](src/Probability/Finite/Basic.lean) 用带权结果列表表示分布，权重非负且总和为 $1$。
@@ -58,7 +58,7 @@ $$
 3. `variance_add_of_uncorrelated` 只在协方差为零时消去交叉项，不需要独立性。
 
 [验证用例](tests/Check/Finite.lean) 取一次公平抛硬币的正面指示变量 $X$，令 $Y=X$。
-此时 $\operatorname{Var}(X)=1/4$，$\operatorname{Var}(X+X)=1$，而 $\operatorname{Var}(X)+\operatorname{Var}(X)=1/2$。
+此时 $\mathrm{Var}(X)=1/4$，$\mathrm{Var}(X+X)=1$，而 $\mathrm{Var}(X)+\mathrm{Var}(X)=1/2$。
 其中一个 `example` 证明这两者不等。把它的 `≠` 临时改成 `=`，
 运行 `lake build Check.Finite` 即可看到 Lean 拒绝错误命题；试完请改回。
 
@@ -76,7 +76,7 @@ $$
 对任意正有理数 $\varepsilon$，`chebyshev` 证明
 
 $$
-\varepsilon^2\,\mathbb P\bigl(\lvert X-\mathbb E[X]\rvert\ge\varepsilon\bigr)\le\operatorname{Var}(X).
+\varepsilon^2\,\mathbb P\bigl(\lvert X-\mathbb E[X]\rvert\ge\varepsilon\bigr)\le\mathrm{Var}(X).
 $$
 
 令 $z=X-\mathbb E[X]$。若 $\lvert z\rvert\ge\varepsilon$，则 $z^2\ge\varepsilon^2$；否则事件的指示函数为零。
@@ -88,13 +88,13 @@ $$
 
 [Sharpness.lean](src/Probability/Finite/Sharpness.lean) 证明常数 $1$ 最优。
 令 $-1,0,1$ 的概率依次为 $1/4,1/2,1/4$，取 $\varepsilon=1$。尾概率和方差均为 $1/2$，
-所以用任何有理数 $c<1$ 将右边改成 $c\operatorname{Var}(X)$ 都会使不等式失效。
+所以用任何有理数 $c<1$ 将右边改成 $c\mathrm{Var}(X)$ 都会使不等式失效。
 
 ## 为什么样本方差除以 $n-1$？
 
 [Sample.lean](src/Probability/Finite/Sample.lean) 把每次观测表示成同一概率空间上的一个随机变量。
 设 $n\ge 1$，各观测有共同均值 $\mu$、共同方差 $v$，且两两不相关。则样本均值 $\bar X$ 满足
-$\mathbb E[\bar X]=\mu$、$\operatorname{Var}(\bar X)=v/n$。仅将同一个观测复制 $n$ 次不能保证方差缩小。
+$\mathbb E[\bar X]=\mu$、$\mathrm{Var}(\bar X)=v/n$。仅将同一个观测复制 $n$ 次不能保证方差缩小。
 
 [Bessel.lean](src/Probability/Finite/Bessel.lean) 先证明逐点恒等式：
 
@@ -135,7 +135,7 @@ $$
 
 $$
 \begin{aligned}
-\operatorname{Var}(A_n)&=\frac{1}{n^2}\sum_{i=0}^{n-1}\operatorname{Var}(X_i)\le\frac{V}{n},\\
+\mathrm{Var}(A_n)&=\frac{1}{n^2}\sum_{i=0}^{n-1}\mathrm{Var}(X_i)\le\frac{V}{n},\\
 \mathbb P\bigl(\lvert A_n-m\rvert\ge\varepsilon\bigr)&\le\frac{V}{n\varepsilon^2}\longrightarrow 0.
 \end{aligned}
 $$
@@ -154,7 +154,7 @@ $$
 弱大数定律说明样本均值 $A_n$ 接近总体均值 $m$。误差缩小后，怎样看清它的分布？
 
 [Fluctuations.lean](src/Probability/Limits/Fluctuations.lean) 证明，若各项平方可积、两两不相关且方差均为 $v$，
-则对 $n\ge 1$ 有 $\operatorname{Var}(\sqrt n(A_n-m))=v$。这个等式解释了为什么乘以 $\sqrt n$，但不能单独推出正态极限。
+则对 $n\ge 1$ 有 $\mathrm{Var}(\sqrt n(A_n-m))=v$。这个等式解释了为什么乘以 $\sqrt n$，但不能单独推出正态极限。
 
 [CentralLimit.lean](src/Probability/Limits/CentralLimit.lean) 进一步要求序列**相互独立且同分布**，
 并显式要求第一项平方可积。这里的相互独立比弱大数定律用到的两两独立更强。
@@ -266,7 +266,7 @@ $$
 | 结论 | 额外条件 |
 |---|---|
 | $\mathbb E[Q_n]=p$ | $n>0$，无需独立 |
-| $\operatorname{Var}(Q_n)=p(1-p)/n$ | $n>0$，两两独立 |
+| $\mathrm{Var}(Q_n)=p(1-p)/n$ | $n>0$，两两独立 |
 | $Q_n\xrightarrow{\mathrm{a.s.}}p$ | 两两独立 |
 | $\sqrt n(Q_n-p)\xrightarrow{d}\mathcal N(0,p(1-p))$ | 相互独立 |
 | $\frac{\sqrt n(Q_n-p)}{\sqrt{p(1-p)}}\xrightarrow{d}\mathcal N(0,1)$ | 相互独立且 $0<p<1$ |
@@ -301,10 +301,10 @@ $$
 [CramerRao.lean](src/Probability/Efficiency/CramerRao.lean) 对 $n\ge 1$、$0<p<1$ 证明了精确等式：
 
 $$
-\operatorname{Var}_p(T)-\frac{p(1-p)}n=\mathbb E_p\bigl[(T-Q_n)^2\bigr]\ge 0.
+\mathrm{Var}_p(T)-\frac{p(1-p)}n=\mathbb E_p\bigl[(T-Q_n)^2\bigr]\ge 0.
 $$
 
-因此 $\operatorname{Var}_p(T)\ge 1/I_n(p)$。成功频率达到下界，且每份有序样本的概率都严格为正。
+因此 $\mathrm{Var}_p(T)\ge 1/I_n(p)$。成功频率达到下界，且每份有序样本的概率都严格为正。
 只要在一个内部参数处取等，$T$ 就必须在每份样本上与成功频率完全一致。
 
 这是伯努利模型的有限样本结论，不需要令 $n\to\infty$，也不比较有偏估计量。
@@ -343,7 +343,7 @@ $$
 
 ### 为什么没有更低的最坏风险？
 
-取对称先验 $p\sim\operatorname{Beta}(a,a)$，其中 $a>0$。记 $B_a(T)$ 为按这个先验平均的风险，
+取对称先验 $p\sim\mathrm{Beta}(a,a)$，其中 $a>0$。记 $B_a(T)$ 为按这个先验平均的风险，
 $w_a(x)$ 为观测到有序样本 $x$ 的边际概率。[BetaPrior.lean](src/Probability/Decision/BetaPrior.lean)
 证明每个 $w_a(x)>0$，并计算出后验均值 $m_a(x)=(K(x)+a)/(n+2a)$。
 [BayesRisk.lean](src/Probability/Decision/BayesRisk.lean) 逐份样本展开平方，得到
