@@ -2,6 +2,7 @@ import Probability
 
 open Probability
 
+-- 逐项核对公开定理所依赖的公理。
 #print axioms Distribution.mean_add
 #print axioms Distribution.mean_const
 #print axioms Distribution.mean_scale
@@ -16,6 +17,15 @@ open Probability
 #print axioms Distribution.Independent.covariance_eq_zero
 #print axioms Distribution.exists_uncorrelated_not_independent
 #print axioms Distribution.exists_pairwise_independent_not_mutually_independent
+#print axioms Distribution.mean_sampleSum
+#print axioms Distribution.variance_sampleSum
+#print axioms Distribution.mean_sampleMean
+#print axioms Distribution.variance_sampleMean
+#print axioms squaredDeviations_sampleMean
+#print axioms Distribution.mean_squaredDeviations
+#print axioms Distribution.mean_sampleVariance
+#print axioms Distribution.sampleMean_tail_le
+#print axioms Distribution.monteCarlo_guarantee
 
 -- 公平硬币：X 取 0、1 各一半。令 Y = X，检验省略协方差项的后果。
 private def coin : Distribution Bool where
@@ -39,17 +49,11 @@ example :
       coin.centered X b ≤ -(1/2) ∨ 1/2 ≤ coin.centered X b) = coin.variance X := by
   decide +kernel
 
-#print axioms Distribution.mean_sampleSum
-#print axioms Distribution.variance_sampleSum
-#print axioms Distribution.mean_sampleMean
-#print axioms Distribution.variance_sampleMean
+-- 单次观测的离差恒为零；此时不能用 n − 1 作分母。
+example : coin.mean (squaredDeviations [X] (sampleMean [X])) = 0 := by decide +kernel
 
 -- 同一枚硬币的结果重复记录两次，均值的方差不会减半。
 example : coin.variance (sampleMean [X, X]) = 1 / 4 := by decide +kernel
-
-#print axioms squaredDeviations_sampleMean
-#print axioms Distribution.mean_squaredDeviations
-#print axioms Distribution.mean_sampleVariance
 
 -- 最小可校正样本量 n = 2。两次抛掷只有在结果不同时才产生非零离差。
 private def pair : Distribution (Bool × Bool) where
@@ -59,13 +63,14 @@ private def pair : Distribution (Bool × Bool) where
 
 private def flips : List (Bool × Bool → Rat) := [fun ω => X ω.1, fun ω => X ω.2]
 
-example : pair.mean (fun ω => squaredDeviations flips (sampleMean flips) ω / 2) = 1/8 := by
-  decide +kernel
+private def uncorrected (ω : Bool × Bool) : Rat :=
+  squaredDeviations flips (sampleMean flips) ω / 2
+
+#eval s!"两次独立抛掷：除以 n 的期望 = {pair.mean uncorrected}，除以 n−1 的期望 = {pair.mean (sampleVariance flips)}"
+
+example : pair.mean uncorrected = 1/8 := by decide +kernel
 
 example : pair.mean (sampleVariance flips) = 1/4 := by decide +kernel
-
-#print axioms Distribution.sampleMean_tail_le
-#print axioms Distribution.monteCarlo_guarantee
 
 -- 直接展开四种等概率结果，证明对任意变换 f、g 都能分解。
 private theorem flips_independent : flips.Pairwise pair.Independent := by
