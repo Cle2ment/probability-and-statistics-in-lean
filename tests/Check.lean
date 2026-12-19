@@ -630,3 +630,32 @@ example (x : Outcome 0) {a : ℝ} (ha : 0 < a) : posteriorMean a x = 1 / 2 := by
   field_simp
 
 end BetaPrior
+
+#print axioms RealValued.Bernoulli.risk_continuous
+#print axioms RealValued.Bernoulli.frequency_risk
+#print axioms RealValued.Bernoulli.shrink_risk
+
+section BernoulliRisk
+
+open Probability.RealValued.Bernoulli
+
+-- 一次试验：0 和 1 分别收缩到 1/4 和 3/4。
+example : shrink (fun _ : Fin 1 => false) = 1 / 4 ∧ shrink (fun _ : Fin 1 => true) = 3 / 4 := by
+  norm_num [shrink, successes]
+
+-- 收缩降低了中心风险，却要付出端点风险。这里比较的是均方误差，不是方差。
+example :
+    risk 0 (frequency : Outcome 1 → ℝ) = 0 ∧ risk 0 (shrink : Outcome 1 → ℝ) = 1 / 16 ∧
+    risk (1 / 2) (frequency : Outcome 1 → ℝ) = 1 / 4 ∧
+    risk (1 / 2) (shrink : Outcome 1 → ℝ) = 1 / 16 ∧ risk 1 (shrink : Outcome 1 → ℝ) = 1 / 16 := by
+  have h (p : ℝ) (hp : p ∈ Set.Icc (0 : ℝ) 1) :
+      risk p (shrink : Outcome 1 → ℝ) = 1 / 16 := by
+    rw [shrink_risk (by decide) hp]
+    norm_num [minimaxValue]
+  have hm : (1 / 2 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := by constructor <;> norm_num
+  rw [frequency_risk (by decide) (Set.left_mem_Icc.mpr zero_le_one),
+    frequency_risk (by decide) hm, h 0 (Set.left_mem_Icc.mpr zero_le_one),
+    h _ hm, h 1 (Set.right_mem_Icc.mpr zero_le_one)]
+  norm_num
+
+end BernoulliRisk
