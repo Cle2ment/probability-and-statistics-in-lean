@@ -11,7 +11,8 @@ mpl.use("Agg")
 import matplotlib.pyplot as plt
 
 OUT = Path(__file__).resolve().parent / "figures"
-INK = "black"
+INK, AXIS = "#222222", "#333333"
+VERMILION, BLUE, TEAL = "#D55E00", "#0072B2", "#007F6D"
 mpl.rcParams.update(
     {
         "font.family": "serif",
@@ -28,11 +29,11 @@ mpl.rcParams.update(
         "axes.spines.top": False,
         "axes.spines.right": False,
         "axes.linewidth": 0.7,
-        "axes.edgecolor": INK,
+        "axes.edgecolor": AXIS,
         "text.color": INK,
         "axes.labelcolor": INK,
-        "xtick.color": INK,
-        "ytick.color": INK,
+        "xtick.color": AXIS,
+        "ytick.color": AXIS,
         "legend.frameon": False,
     }
 )
@@ -105,31 +106,27 @@ def coefficients():
     ax.plot(x, [3 * t * (1 - t) for t in x], lw=1.15, color=INK, label=r"$g_3(p)$")
     x2, x3 = ([k / n for k in range(n + 1)] for n in (2, 3))
     a2, a3 = ([float(coef(3, n, k)) for k in range(n + 1)] for n in (2, 3))
-    circle = dict(marker="o", ms=3.2, mfc=INK, mec=INK, mew=0.65)
-    square = dict(marker="s", ms=6, mfc="white", mec=INK, mew=0.75)
-    # 外侧线段完全重合，只画一次；三阶独有的水平线段用短划线。
+    circle = dict(marker="o", ms=3.4, color=VERMILION, mew=0.65)
+    square = dict(marker="s", ms=6, color=BLUE, mfc="white", mew=0.85)
+    # 两侧重合段均从底端起笔，让蓝色短点落在朱红长划的间隙内。
+    for end in (0, -1):
+        ax.plot(
+            [x2[end], x2[1]], [a2[end], a2[1]],
+            ls=(0, (4.4, 4.6)), lw=1, markevery=[1] if end == 0 else [],
+            label=r"$n=2$" if end == 0 else None, **circle,
+        )
+        inner = 1 if end == 0 else -2
+        ax.plot(
+            [x3[end], x3[inner]], [a3[end], a3[inner]],
+            ls=(3, (1.4, 7.6)), lw=1, color=BLUE,
+        )
     ax.plot(
-        x2,
-        a2,
-        ls=(0, (4.5, 2.7)),
-        color=INK,
-        lw=0.9,
-        markevery=[1],
-        label=r"$n=2$",
-        **circle,
+        x3[1:-1], a3[1:-1], ls=(0, (1.4, 2)), lw=1,
+        label=r"$n=3$", zorder=3, **square,
     )
-    ax.plot(
-        x3[1:-1],
-        a3[1:-1],
-        ls=(0, (1.2, 2)),
-        color=INK,
-        lw=0.9,
-        label=r"$n=3$",
-        **square,
-    )
-    # 共同端点处把圆点置于空心方点内，展示两种标记而不偏移坐标。
-    ax.plot([x3[0], x3[-1]], [a3[0], a3[-1]], ls="none", color=INK, zorder=3, **square)
-    ax.plot([x2[0], x2[-1]], [a2[0], a2[-1]], ls="none", color=INK, zorder=4, **circle)
+    # 共同端点处以方框套圆点，保留两组数据的实际坐标。
+    ax.plot([x3[0], x3[-1]], [a3[0], a3[-1]], ls="none", zorder=3, **square)
+    ax.plot([x2[0], x2[-1]], [a2[0], a2[-1]], ls="none", zorder=4, **circle)
     ax.set(
         xlim=(-0.02, 1.02),
         ylim=(-0.09, 1.6),
@@ -152,14 +149,14 @@ def staircase():
         ax.plot(
             [float(left), float(right)],
             [y, y],
-            lw=1.0,
-            color=INK,
+            lw=1.2,
+            color=TEAL,
             solid_capstyle="butt",
         )
-        ax.plot(float(right), y, "o", color=INK, ms=4, mew=0.75, zorder=3)
+        ax.plot(float(right), y, "o", color=TEAL, ms=4, mew=0.9, zorder=3)
         if m > 2:
             ax.plot(
-                float(left), y, "o", color=INK, mfc="white", ms=4, mew=0.75, zorder=3
+                float(left), y, "o", color=TEAL, mfc="white", ms=4, mew=0.9, zorder=3
             )
     ax.set(
         xlim=(2.75, 3.835),
