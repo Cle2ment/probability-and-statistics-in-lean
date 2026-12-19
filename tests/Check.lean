@@ -516,3 +516,32 @@ example {n : ℕ} (x : Outcome n) (h : 0 < successes x) : mass 0 x = 0 := by
   simp [mass, RealValued.bernoulliLikelihood, zero_pow h.ne']
 
 end BernoulliExperiment
+
+#print axioms RealValued.Bernoulli.logLikelihood_hasDerivAt
+#print axioms RealValued.Bernoulli.likelihood_hasDerivAt
+#print axioms RealValued.Bernoulli.mean_hasDerivAt
+#print axioms RealValued.Bernoulli.mean_score
+#print axioms RealValued.Bernoulli.frequency_sub_eq
+#print axioms RealValued.Bernoulli.frequency_unbiased
+#print axioms RealValued.Bernoulli.Unbiased.centered_score
+#print axioms RealValued.Bernoulli.information_eq
+
+section FisherInformation
+
+open Probability.RealValued.Bernoulli
+
+-- 空样本没有信息，且不存在对整个开区间无偏的估计量。
+example (p : ℝ) : information 0 p = 0 := by
+  simp [information, mean, sampleScore, score, successes]
+
+example (T : Outcome 0 → ℝ) : ¬Unbiased T := by
+  intro hu
+  have h := hu.centered_score (p := 1 / 2) (by constructor <;> norm_num)
+  simp [mean, sampleScore, score, successes] at h
+
+-- 在 p = 1/2 时，一次试验的信息量是 4，100 次独立试验是 400。
+example : information 100 (1 / 2) = 400 := by
+  rw [information_eq (by decide) (by constructor <;> norm_num)]
+  norm_num
+
+end FisherInformation
