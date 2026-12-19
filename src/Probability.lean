@@ -14,3 +14,4 @@ import Probability.Inference
 import Probability.HypothesisTest
 import Probability.TestLimits
 import Probability.BernoulliLikelihood
+import Probability.Bernoulli

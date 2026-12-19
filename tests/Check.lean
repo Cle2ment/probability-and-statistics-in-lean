@@ -450,3 +450,46 @@ example {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasur
   norm_num [bernoulliLikelihood]
 
 end BernoulliLikelihood
+
+#print axioms RealValued.bernoulli_memLp
+#print axioms RealValued.bernoulli_integral
+#print axioms RealValued.bernoulli_variance
+#print axioms RealValued.bernoulli_average_unbiased
+#print axioms RealValued.bernoulli_variance_average
+#print axioms RealValued.bernoulli_average_tendsto_ae
+#print axioms RealValued.bernoulli_fluctuation_clt
+#print axioms RealValued.bernoulli_standardized_clt
+
+section Bernoulli
+
+open Probability.RealValued MeasureTheory ProbabilityTheory Filter
+
+variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+variable {X : ℕ → Ω → ℝ} (h01 : ∀ i ω, X i ω = 0 ∨ X i ω = 1)
+variable (hd : ∀ i, IdentDistrib (X i) (X 0) μ μ)
+
+include h01 hd
+
+-- X 表示候选模型，Y 表示已观测的数据。解一阶矩方程等价于最大化似然。
+example {p : ℝ} (hp : μ.real {ω | X 0 ω = 1} = p)
+    {Δ : Type*} (Y : ℕ → Δ → ℝ) (y : Δ) {n : ℕ} (hn : 0 < n)
+    (hy : ∀ i < n, Y i y = 0 ∨ Y i y = 1) :
+    ((∫ ω, X 0 ω ∂μ) = average Y n y) ↔
+      (p ∈ Set.Icc (0 : ℝ) 1 ∧
+        IsMaxOn (bernoulliLikelihood n (successCount (fun i => Y i y) n)) (Set.Icc 0 1) p) := by
+  rw [bernoulli_integral h01 hd hp 0, bernoulli_mle_iff Y hn y hy p]
+
+-- 公平硬币的频率估计：无偏，且 100 次两两独立观测的方差为 1/400。
+example (hp : μ.real {ω | X 0 ω = 1} = 1 / 2)
+    (hi : Pairwise fun i j => IndepFun (X i) (X j) μ) :
+    (∫ ω, average X 100 ω ∂μ) = 1 / 2 ∧ variance (average X 100) μ = 1 / 400 := by
+  refine ⟨bernoulli_average_unbiased h01 hd hp (by decide), ?_⟩
+  rw [bernoulli_variance_average h01 hd hp hi (by decide)]
+  norm_num
+
+-- p = 1 时不能除以标准差；未标准化的波动量仍依分布趋于零点质量。
+example (hp : μ.real {ω | X 0 ω = 1} = 1) (hi : iIndepFun X μ) :
+    TendstoInDistribution (fluctuation X 1) atTop id (fun _ => μ) (Measure.dirac (0 : ℝ)) := by
+  simpa [gaussianReal_zero_var] using bernoulli_fluctuation_clt h01 hd hp hi
+
+end Bernoulli
