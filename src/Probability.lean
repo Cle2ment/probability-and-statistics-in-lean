@@ -9,3 +9,4 @@ import Probability.WeakLaw
 import Probability.Fluctuations
 import Probability.CentralLimit
 import Probability.Slutsky
+import Probability.Consistency

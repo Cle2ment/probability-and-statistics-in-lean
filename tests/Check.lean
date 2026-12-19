@@ -256,3 +256,26 @@ example {X Y : ℕ → Ω → ℝ}
   simpa using normal_band_limit hX hY hm
 
 end Slutsky
+
+#print axioms RealValued.empiricalVariance_eq_average_sq_sub
+#print axioms RealValued.empiricalVariance_aemeasurable
+#print axioms RealValued.average_tendsto_ae
+#print axioms RealValued.empiricalVariance_tendsto_ae
+
+section Consistency
+
+open Probability.RealValued
+
+variable {Ω : Type*}
+
+-- 包括空前缀在内，平方离差表示保证方差估计非负。
+example (X : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) : 0 ≤ empiricalVariance X n ω := by
+  rw [empiricalVariance_eq_average_sq_sub, average_apply]
+  exact div_nonneg (Finset.sum_nonneg fun _ _ => sq_nonneg _) (by positivity)
+
+-- 两次观测分别为零和一，分母取 n 得 1/4，而非贝塞尔校正后的 1/2。
+example (X : ℕ → Ω → ℝ) (ω : Ω) (h₀ : X 0 ω = 0) (h₁ : X 1 ω = 1) :
+    empiricalVariance X 2 ω = 1 / 4 := by
+  norm_num [empiricalVariance, average_apply, Finset.sum_range_succ, h₀, h₁]
+
+end Consistency
