@@ -10,3 +10,4 @@ import Probability.Fluctuations
 import Probability.CentralLimit
 import Probability.Slutsky
 import Probability.Consistency
+import Probability.Inference

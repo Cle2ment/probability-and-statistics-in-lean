@@ -279,3 +279,47 @@ example (X : ℕ → Ω → ℝ) (ω : Ω) (h₀ : X 0 ω = 0) (h₁ : X 1 ω = 
   norm_num [empiricalVariance, average_apply, Finset.sum_range_succ, h₀, h₁]
 
 end Consistency
+
+#print axioms RealValued.mem_meanInterval_iff
+#print axioms RealValued.stdDev_ratio_consistent
+#print axioms RealValued.studentized_clt
+#print axioms RealValued.meanInterval_coverage
+
+section Inference
+
+open Probability.RealValued MeasureTheory ProbabilityTheory Filter
+open scoped Topology
+
+variable {Ω : Type*}
+
+-- 只有一个观测时区间退化成单点。商按约定为零，却不代表区间覆盖了 m。
+example (X : ℕ → Ω → ℝ) (ω : Ω) (m z : ℝ) (hm : m ≠ X 0 ω) :
+    studentized X m 1 ω = 0 ∧ m ∉ meanInterval X z 1 ω := by
+  simp [studentized, meanInterval, empiricalStdDev, empiricalVariance, average_apply, hm]
+
+-- 两次观测为 0 和 2，样本标准差为 1。临界值取 √2 时闭区间恰为 [0,2]。
+example (X : ℕ → Ω → ℝ) (ω : Ω) (h₀ : X 0 ω = 0) (h₁ : X 1 ω = 2) :
+    meanInterval X (Real.sqrt 2) 2 ω = Set.Icc 0 2 := by
+  norm_num [meanInterval, empiricalStdDev, empiricalVariance, average_apply,
+    Finset.sum_range_succ, h₀, h₁, div_self (show Real.sqrt 2 ≠ 0 by positivity)]
+
+-- 伯努利总体：用观测频率 q 构造半宽 z√(q(1−q))/√n，不需要已知成功概率 p。
+example [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] {X : ℕ → Ω → ℝ}
+    (h₂ : MemLp (X 0) 2 μ) (hi : iIndepFun X μ) (hd : ∀ i, IdentDistrib (X i) (X 0) μ μ)
+    (h01 : ∀ i ω, X i ω = 0 ∨ X i ω = 1) {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) 1)
+    (hm : (∫ ω, X 0 ω ∂μ) = p) (z : ℝ) :
+    Tendsto (fun n => μ {ω | let q := average X n ω
+                              let r := z * Real.sqrt (q * (1 - q)) / Real.sqrt n
+                              p ∈ Set.Icc (q - r) (q + r)}) atTop
+      (𝓝 (gaussianReal 0 1 (Set.Icc (-z) z))) := by
+  have hsq (i : ℕ) (ω : Ω) : X i ω ^ 2 = X i ω := by
+    rcases h01 i ω with h | h <;> simp [h]
+  have hv : 0 < variance (X 0) μ := by
+    rw [variance_eq_sub h₂, show X 0 ^ 2 = X 0 from funext (hsq 0), hm]
+    nlinarith [hp.1, hp.2]
+  have he (n : ℕ) (ω : Ω) : empiricalVariance X n ω = average X n ω * (1 - average X n ω) := by
+    simp only [empiricalVariance, hsq]
+    ring
+  simpa only [hm, meanInterval, empiricalStdDev, he] using meanInterval_coverage h₂ hv hi hd z
+
+end Inference
