@@ -164,3 +164,20 @@ example (c : ℝ) :
   simpa using h
 
 end WeakLaw
+
+#print axioms RealValued.fluctuation_eq_sum
+#print axioms RealValued.variance_fluctuation
+
+section Fluctuations
+
+open Probability.RealValued
+
+variable {Ω : Type*}
+
+example (X : ℕ → Ω → ℝ) (m : ℝ) (ω : Ω) : fluctuation X m 0 ω = 0 := by
+  simp [fluctuation]
+
+example (X : ℕ → Ω → ℝ) (m : ℝ) (ω : Ω) : fluctuation X m 1 ω = X 0 ω - m := by
+  simp [fluctuation, average]
+
+end Fluctuations

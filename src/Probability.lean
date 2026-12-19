@@ -6,3 +6,4 @@ import Probability.Bessel
 import Probability.MonteCarlo
 import Probability.RealMoments
 import Probability.WeakLaw
+import Probability.Fluctuations
