@@ -19,7 +19,7 @@ lake env lean tests/Check.lean
 D(X + Y) = D(X) + D(Y) + 2 Cov(X,Y).
 ```
 
-[src/Probability.lean](src/Probability.lean) 用有限个带权结果表示分布，权重非负且总和为 1。
+[Basic.lean](src/Probability/Basic.lean) 用有限个带权结果表示分布，权重非负且总和为 1。
 权重和随机变量都取有理数，因此没有浮点舍入。证明对任意长度的表成立，
 不涵盖一般实值连续分布。
 
