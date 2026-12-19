@@ -659,3 +659,21 @@ example :
   norm_num
 
 end BernoulliRisk
+
+#print axioms RealValued.Bernoulli.bayesRisk_gap
+#print axioms RealValued.Bernoulli.bayesRisk_min
+#print axioms RealValued.Bernoulli.bayesRisk_eq_iff
+
+section BayesRisk
+
+open Probability.RealValued.Bernoulli
+
+-- 均匀先验、一次试验：成功时后验均值为 2/3，所以直接使用频率会严格增加平均风险。
+example : bayesRisk 1 (posteriorMean 1 : Outcome 1 → ℝ) <
+    bayesRisk 1 (frequency : Outcome 1 → ℝ) := by
+  refine lt_of_le_of_ne (bayesRisk_min one_pos _) fun h => ?_
+  have he := (bayesRisk_eq_iff one_pos _).mp h.symm
+  have hx := congrFun he (fun _ : Fin 1 => true)
+  norm_num [posteriorMean, frequency, successes] at hx
+
+end BayesRisk

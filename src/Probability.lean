@@ -21,3 +21,4 @@ import Probability.FisherInformation
 import Probability.CramerRao
 import Probability.BetaPrior
 import Probability.BernoulliRisk
+import Probability.BayesRisk
