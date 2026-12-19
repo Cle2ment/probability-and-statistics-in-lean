@@ -3,3 +3,6 @@ import Probability.Sufficiency.RaoBlackwell
 import Probability.Sufficiency.Completeness
 import Probability.Sufficiency.LehmannScheffe
 import Probability.Sufficiency.Examples
+import Probability.Sufficiency.Estimability
+import Probability.Sufficiency.NonPolynomial
+import Probability.Sufficiency.NonEstimable
