@@ -1,9 +1,9 @@
 # 概率论与数理统计 · Lean 证明
 
-用 Lean 4 证明样本均值的误差界，并说明误差概率为何随样本量增大而趋于零。
+用 Lean 4 证明样本均值的误差界、依概率收敛，以及误差按 √n 放大后的正态极限。
 
 - **有限离散模型**：用有理数表示权重与随机变量，可精确计算反例和取等情形。
-- **一般概率空间**：用 Mathlib 的测度、积分和实值随机变量证明[弱大数定律](#弱大数定律)。
+- **一般概率空间**：用 Mathlib 的测度、积分和实值随机变量证明[弱大数定律](#弱大数定律)和[中心极限定理](#中心极限定理)。
 
 ## 运行
 
@@ -12,7 +12,7 @@
 
 ```powershell
 $env:MATHLIB_CACHE_DIR = Join-Path $PWD ".lake/mathlib-cache"
-lake exe cache get Mathlib.Probability.Moments.Variance Mathlib.Probability.StrongLaw Mathlib.MeasureTheory.Function.ConvergenceInMeasure Mathlib.Analysis.SpecificLimits.Basic
+lake exe cache get Mathlib.Probability.Moments.Variance Mathlib.Probability.StrongLaw Mathlib.MeasureTheory.Function.ConvergenceInMeasure Mathlib.Analysis.SpecificLimits.Basic Mathlib.Probability.CentralLimitTheorem
 ```
 
 日常验证：
@@ -130,6 +130,26 @@ P(|Aₙ − m| ≥ ε) ≤ V/(nε²)
 `weakLaw_of_identDistrib` 要求两两独立且同分布，但只要求第一项可积。
 它调用 Mathlib 的 `strong_law_ae_real` 得到几乎处处收敛，再推出依概率收敛。
 这条路径不提供上面的有限样本误差界。
+
+## 中心极限定理
+
+弱大数定律说明样本均值 Aₙ 接近总体均值 m。误差缩小后，怎样看清它的分布？
+
+[Fluctuations.lean](src/Probability/Fluctuations.lean) 证明，若各项平方可积、两两不相关且方差均为 v，
+则对 n ≥ 1 有 Var(√n · (Aₙ − m)) = v。这个等式解释了为什么乘以 √n，但不能单独推出正态极限。
+
+[CentralLimit.lean](src/Probability/CentralLimit.lean) 进一步要求序列**相互独立且同分布**，
+并显式要求第一项平方可积。这里的相互独立比弱大数定律用到的两两独立更强。
+
+- `fluctuation_clt` 将 Mathlib 的和式中心极限定理改写为 √n · (Aₙ − m) 依分布收敛到 N(0, v)。
+  若 v = 0，极限是集中在零点的概率测度，不做标准化。
+- 若 v > 0，令 Zₙ = √n · (Aₙ − m) / √v。`standardized_charFun` 先验证单项标准化后均值为零、二阶矩为一，
+  再利用独立性和 Mathlib 的特征函数幂极限定理，证明对每个实数 t，φ_{Zₙ}(t) → exp(−t²/2)。
+- `standardized_clt` 用 Lévy 连续性定理推出 Zₙ 依分布收敛到标准正态。
+  `standardized_cdf` 进一步利用标准正态在单点处概率为零，得到对每个实数 x，P(Zₙ ≤ x) → Φ(x)。
+
+[验证用例](tests/Check.lean) 取独立同分布的公平硬币正面指示变量，由 X² = X 算出方差 1/4，
+因此 2√n · (Aₙ − 1/2) 的分布函数趋于 Φ。这里证明的是极限，不是说有限次抛掷就服从正态分布。
 
 ## 版权与许可
 
