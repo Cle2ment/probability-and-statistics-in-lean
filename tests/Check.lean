@@ -93,3 +93,30 @@ example : pair.prob (fun ω =>
 example : pair.prob (fun ω =>
     sampleMean flips ω - 1/2 ≤ -(1/2) ∨ 1/2 ≤ sampleMean flips ω - 1/2) = 1/2 := by
   decide +kernel
+
+#print axioms RealValued.average_apply
+#print axioms RealValued.integral_average
+#print axioms RealValued.variance_average
+#print axioms RealValued.variance_average_le
+#print axioms RealValued.average_tail_le
+
+section RealMoments
+
+open Probability.RealValued MeasureTheory ProbabilityTheory
+variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+
+-- 下标从 0 开始。空前缀约定为零，单项前缀就是第一个观测。
+example (X : ℕ → Ω → ℝ) : average X 0 = 0 := by simp [average]
+example (X : ℕ → Ω → ℝ) : average X 1 = X 0 := by simp [average]
+
+-- 常量序列的方差上界 V = 0：任意正阈值的偏差事件概率都等于零。
+example (c : ℝ) (n : ℕ) (hn : 0 < n) (ε : ℝ) (hε : 0 < ε) :
+    μ {ω | ε ≤ |average (fun _ _ => c) n ω - c|} = 0 := by
+  have hc : MemLp (fun _ : Ω => c) 2 μ := memLp_const c
+  have h := average_tail_le (μ := μ) (X := fun _ _ => c) (m := c) (V := 0)
+    hn hε (fun _ => hc) (fun _ => by simp)
+    (fun _ _ _ => (indepFun_const_left c _).covariance_eq_zero hc hc)
+    (fun _ => by simp [variance_eq_sub hc])
+  simpa using h
+
+end RealMoments
