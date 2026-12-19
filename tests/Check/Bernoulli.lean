@@ -125,3 +125,29 @@ example {n : ℕ} (x : Outcome n) (h : 0 < successes x) : mass 0 x = 0 := by
   simp [mass, RealValued.bernoulliLikelihood, zero_pow h.ne']
 
 end BernoulliExperiment
+
+#print axioms RealValued.Bernoulli.mem_countClass
+#print axioms RealValued.Bernoulli.card_countClass
+#print axioms RealValued.Bernoulli.sum_by_successes
+#print axioms RealValued.Bernoulli.binomial_mass
+#print axioms RealValued.Bernoulli.binomial_sum
+#print axioms RealValued.Bernoulli.mean_of_count
+#print axioms RealValued.Bernoulli.binomial_factorial_moment
+
+section Binomial
+
+open Probability.RealValued.Bernoulli
+
+-- 三次公平试验，恰好成功两次有三种排列，概率为 3/8。
+example : (∑ x ∈ countClass 3 2, mass (1 / 2) x) = 3 / 8 := by
+  rw [binomial_mass]
+  norm_num [RealValued.bernoulliLikelihood, Nat.choose]
+
+example (n k : ℕ) (h : n < k) : countClass n k = ∅ := by
+  rw [← Finset.card_eq_zero, card_countClass, Nat.choose_eq_zero_of_lt h]
+
+-- 零阶矩在空样本下也等于一。
+example (p : ℝ) : (∑ k ∈ Finset.range 1, ((0 : ℕ).choose k : ℝ) *
+    RealValued.bernoulliLikelihood 0 k p) = 1 := binomial_sum 0 p
+
+end Binomial

@@ -1,3 +1,5 @@
 import Probability.Bernoulli.Likelihood
 import Probability.Bernoulli.Estimation
 import Probability.Bernoulli.Experiment
+import Probability.Bernoulli.Binomial
+import Probability.Bernoulli.FactorialMoment
