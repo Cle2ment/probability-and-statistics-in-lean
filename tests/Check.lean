@@ -4,3 +4,4 @@ import Check.Inference
 import Check.Bernoulli
 import Check.Efficiency
 import Check.Decision
+import Check.Sufficiency

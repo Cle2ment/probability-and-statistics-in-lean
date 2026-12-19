@@ -4,3 +4,4 @@ import Probability.Inference
 import Probability.Bernoulli
 import Probability.Efficiency
 import Probability.Decision
+import Probability.Sufficiency
