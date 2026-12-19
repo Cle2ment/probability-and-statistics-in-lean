@@ -493,3 +493,26 @@ example (hp : μ.real {ω | X 0 ω = 1} = 1) (hi : iIndepFun X μ) :
   simpa [gaussianReal_zero_var] using bernoulli_fluctuation_clt h01 hd hp hi
 
 end Bernoulli
+
+#print axioms RealValued.Bernoulli.successes_le
+#print axioms RealValued.Bernoulli.mass_eq_product
+#print axioms RealValued.Bernoulli.mass_sum
+#print axioms RealValued.Bernoulli.mass_pos
+#print axioms RealValued.Bernoulli.mass_lt_at_frequency
+#print axioms RealValued.Bernoulli.mean_const
+#print axioms RealValued.Bernoulli.mean_sub
+#print axioms RealValued.Bernoulli.mean_scale
+
+section BernoulliExperiment
+
+open Probability.RealValued.Bernoulli
+
+-- 空样本只有一种可能，概率为 1，但不能由它构造对所有 p 都无偏的估计量。
+example (p : ℝ) (x : Outcome 0) : mass p x = 1 := by
+  simp [mass_eq_product]
+
+-- 内部参数条件不能去掉：若 p = 0，任何包含成功的样本均不可能出现。
+example {n : ℕ} (x : Outcome n) (h : 0 < successes x) : mass 0 x = 0 := by
+  simp [mass, RealValued.bernoulliLikelihood, zero_pow h.ne']
+
+end BernoulliExperiment
