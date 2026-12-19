@@ -12,3 +12,4 @@ import Probability.Slutsky
 import Probability.Consistency
 import Probability.Inference
 import Probability.HypothesisTest
+import Probability.TestLimits

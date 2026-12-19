@@ -359,3 +359,36 @@ example [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] {X : �
   simpa [measureReal_def] using typeI_error_limit h₂ hv hi hd rfl 0
 
 end HypothesisTest
+
+#print axioms RealValued.exists_normal_critical
+#print axioms RealValued.typeI_error_calibrated
+#print axioms RealValued.eventually_reject_ae
+#print axioms RealValued.power_tendsto_one
+#print axioms RealValued.typeII_error_limit
+
+section TestLimits
+
+open Probability.RealValued MeasureTheory ProbabilityTheory Filter
+open scoped Topology
+
+variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+
+-- 先固定一个 5% 水平的临界值，再对不同的原假设值检验。无需把临界值近似为 1.96。
+example {X : ℕ → Ω → ℝ} (h₂ : MemLp (X 0) 2 μ) (hv : 0 < variance (X 0) μ)
+    (hi : iIndepFun X μ) (hd : ∀ i, IdentDistrib (X i) (X 0) μ μ) :
+    ∃ z : ℝ, 0 < z ∧ ∀ m₀ : ℝ, Tendsto (fun n => μ.real (rejectionRegion X m₀ z n))
+      atTop (𝓝 (if (∫ ω, X 0 ω ∂μ) = m₀ then 1 / 20 else 1)) := by
+  obtain ⟨z, hz, hc⟩ := exists_normal_critical (α := 1 / 20) (by norm_num) (by norm_num)
+  refine ⟨z, hz, fun m₀ => ?_⟩
+  split
+  · exact typeI_error_calibrated h₂ hv hi hd ‹_› hc
+  · exact power_tendsto_one h₂ (fun _ _ hij => hi.indepFun hij) hd ‹_› z
+
+-- 固定备择也允许总体方差为零：观测恒为 c 时，错误的原假设最终不会被保留。
+example (c m₀ z : ℝ) (hne : c ≠ m₀) :
+    Tendsto (fun n => μ.real (rejectionRegion (fun _ _ => c) m₀ z n)ᶜ) atTop (𝓝 0) := by
+  apply typeII_error_limit (memLp_const c) (fun _ _ _ => indepFun_const_left c _)
+    (fun _ => IdentDistrib.refl aemeasurable_const)
+  simpa using hne
+
+end TestLimits
