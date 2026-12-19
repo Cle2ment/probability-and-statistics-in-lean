@@ -2,7 +2,7 @@
 
 ## 模块与测试
 
-- 新增内容先按 README 的主题表选归属。证明放在 `src/Probability/<主题>/`，算例、反例和公理检查放在 `tests/Check/<主题>.lean`。按数学职责划分，不按开发阶段编号。
+- 新增内容先按 README 的主题表选归属。证明放在 `src/Probability/<主题>/`，算例、反例和公理检查放在 `tests/Check/<主题>.lean`。目录名和提交说明直接写数学主题。
 - `src/Probability.lean`、`tests/Check.lean` 只导入各自的主题入口。新证明接入 `src/Probability/<主题>.lean`；证明之间直接导入所需模块，避免反向依赖总入口。
 - 一个测试文件涉及多个独立主题时，拆到 `tests/Check/<主题>/`，原文件只汇总导入。新增主题时同步接入两侧总入口并更新 README 链接。
 

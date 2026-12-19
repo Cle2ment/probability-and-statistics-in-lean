@@ -45,7 +45,7 @@ theorem mass_sum (n : ℕ) (p : ℝ) : ∑ x : Outcome n, mass p x = 1 := by
 theorem mass_pos (hp : p ∈ Set.Ioo (0 : ℝ) 1) (x : Outcome n) : 0 < mass p x :=
   mul_pos (pow_pos hp.1 _) (pow_pos (sub_pos.mpr hp.2) _)
 
-/-- 频率是上阶段证明的唯一似然极大点在有序布尔样本上的表示。 -/
+/-- 对每份非空有序样本，成功频率是似然的唯一极大点。 -/
 theorem mass_lt_at_frequency (hn : 0 < n) (x : Outcome n) (hp : p ∈ Set.Icc (0 : ℝ) 1)
     (hne : p ≠ frequency x) : mass p x < mass (frequency x) x :=
   bernoulliLikelihood_lt hn (successes_le x) hp hne
