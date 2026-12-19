@@ -1,6 +1,6 @@
 module
 
-public import Probability.RealMoments
+public import Probability.Limits.RealMoments
 import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 public import Mathlib.Probability.StrongLaw

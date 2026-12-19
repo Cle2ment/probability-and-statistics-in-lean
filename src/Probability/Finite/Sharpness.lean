@@ -1,4 +1,4 @@
-import Probability.Basic
+import Probability.Finite.Basic
 
 namespace Probability.Distribution
 

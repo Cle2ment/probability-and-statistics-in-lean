@@ -1,6 +1,6 @@
 module
 
-public import Probability.BernoulliLikelihood
+public import Probability.Bernoulli.Likelihood
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 @[expose] public section

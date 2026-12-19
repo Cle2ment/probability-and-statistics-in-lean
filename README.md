@@ -34,7 +34,7 @@ $$
 \operatorname{Var}(X+Y)=\operatorname{Var}(X)+\operatorname{Var}(Y)+2\operatorname{Cov}(X,Y).
 $$
 
-[Basic.lean](src/Probability/Basic.lean) 用带权结果列表表示分布，权重非负且总和为 $1$。
+[Basic.lean](src/Probability/Finite/Basic.lean) 用带权结果列表表示分布，权重非负且总和为 $1$。
 相同结果可以出现多次，按各自权重累加。
 
 1. `mean_add` 用列表归纳证明期望的可加性。
@@ -48,7 +48,7 @@ $$
 
 ## 独立性与反例
 
-[Independence.lean](src/Probability/Independence.lean) 用任意有理值变换的乘积期望分解来定义独立性。
+[Independence.lean](src/Probability/Finite/Independence.lean) 用任意有理值变换的乘积期望分解来定义独立性。
 取两个中心化变换就得到“独立蕴含协方差为零”。逆命题和另一种常见推断均有反例：
 
 - $X$ 等概率取 $-1,0,1$，令 $Y=X^2$。二者协方差为零，但同时为零的概率为 $1/3$，而非 $1/9$。
@@ -70,17 +70,17 @@ $$
 边界用例：同一枚硬币取 $\varepsilon=1/2$，
 两个结果到均值的距离都恰为 $1/2$，尾部概率为 $1$，两边都等于 $1/4$。
 
-[Sharpness.lean](src/Probability/Sharpness.lean) 证明常数 $1$ 最优。
+[Sharpness.lean](src/Probability/Finite/Sharpness.lean) 证明常数 $1$ 最优。
 令 $-1,0,1$ 的概率依次为 $1/4,1/2,1/4$，取 $\varepsilon=1$。尾概率和方差均为 $1/2$，
 所以用任何有理数 $c<1$ 将右边改成 $c\operatorname{Var}(X)$ 都会使不等式失效。
 
 ## 为什么样本方差除以 $n-1$？
 
-[Sample.lean](src/Probability/Sample.lean) 把每次观测表示成同一概率空间上的一个随机变量。
+[Sample.lean](src/Probability/Finite/Sample.lean) 把每次观测表示成同一概率空间上的一个随机变量。
 设 $n\ge 1$，各观测有共同均值 $\mu$、共同方差 $v$，且两两不相关。则样本均值 $\bar X$ 满足
 $\mathbb E[\bar X]=\mu$、$\operatorname{Var}(\bar X)=v/n$。仅将同一个观测复制 $n$ 次不能保证方差缩小。
 
-[Bessel.lean](src/Probability/Bessel.lean) 先证明逐点恒等式：
+[Bessel.lean](src/Probability/Finite/Bessel.lean) 先证明逐点恒等式：
 
 $$
 \sum_{i=1}^n(X_i-\bar X)^2=\sum_{i=1}^n(X_i-\mu)^2-n(\bar X-\mu)^2.
@@ -91,7 +91,7 @@ $$
 
 ## 蒙特卡洛：样本量够不够？
 
-[MonteCarlo.lean](src/Probability/MonteCarlo.lean) 将切比雪夫不等式用于样本均值：
+[MonteCarlo.lean](src/Probability/Finite/MonteCarlo.lean) 将切比雪夫不等式用于样本均值：
 
 $$
 \mathbb P\bigl(\lvert\bar X-\mu\rvert\ge\varepsilon\bigr)\le\frac{v}{n\varepsilon^2},\qquad\varepsilon>0.
@@ -113,7 +113,7 @@ $$
 
 ### 从方差到依概率收敛
 
-[RealMoments.lean](src/Probability/RealMoments.lean) 要求每项平方可积、均值相同、
+[RealMoments.lean](src/Probability/Limits/RealMoments.lean) 要求每项平方可积、均值相同、
 两两不相关，且各项方差有共同上界 $V$。把和的方差展开为协方差双重求和后，
 非对角项全为零。由此得到：
 
@@ -124,7 +124,7 @@ $$
 \end{aligned}
 $$
 
-[WeakLaw.lean](src/Probability/WeakLaw.lean) 中的 `weakLaw_of_uncorrelated` 用夹逼定理完成极限证明。
+[WeakLaw.lean](src/Probability/Limits/WeakLaw.lean) 中的 `weakLaw_of_uncorrelated` 用夹逼定理完成极限证明。
 `weakLaw_of_independent` 只在消去协方差时使用两两独立。两条定理都不要求同分布。
 
 ### 只有一阶矩时
@@ -137,10 +137,10 @@ $$
 
 弱大数定律说明样本均值 $A_n$ 接近总体均值 $m$。误差缩小后，怎样看清它的分布？
 
-[Fluctuations.lean](src/Probability/Fluctuations.lean) 证明，若各项平方可积、两两不相关且方差均为 $v$，
+[Fluctuations.lean](src/Probability/Limits/Fluctuations.lean) 证明，若各项平方可积、两两不相关且方差均为 $v$，
 则对 $n\ge 1$ 有 $\operatorname{Var}(\sqrt n(A_n-m))=v$。这个等式解释了为什么乘以 $\sqrt n$，但不能单独推出正态极限。
 
-[CentralLimit.lean](src/Probability/CentralLimit.lean) 进一步要求序列**相互独立且同分布**，
+[CentralLimit.lean](src/Probability/Limits/CentralLimit.lean) 进一步要求序列**相互独立且同分布**，
 并显式要求第一项平方可积。这里的相互独立比弱大数定律用到的两两独立更强。
 
 - `fluctuation_clt` 将 Mathlib 的和式中心极限定理改写为 $\sqrt n(A_n-m)\xrightarrow{d}\mathcal N(0,v)$。
@@ -158,7 +158,7 @@ $$
 中心极限定理用总体标准差 $\sigma$ 标准化误差，但实际抽样时通常不知道 $\sigma$。
 能否用同一份样本估计它，再为总体均值 $m$ 构造置信区间？
 
-[Consistency.lean](src/Probability/Consistency.lean) 定义经验方差并证明其强一致性：
+[Consistency.lean](src/Probability/Inference/Consistency.lean) 定义经验方差并证明其强一致性：
 
 $$
 S_n^2=\frac1n\sum_{i=0}^{n-1}(X_i-A_n)^2=\frac1n\sum_{i=0}^{n-1}X_i^2-A_n^2.
@@ -167,10 +167,10 @@ $$
 这里分母取 $n$，区别于上面的贝塞尔校正。两两独立、同分布且平方可积时，
 分别对 $X_i$ 和 $X_i^2$ 应用强大数定律，得到 $A_n\to m$、$S_n^2\to\sigma^2$ 几乎处处成立。无需四阶矩。
 
-[Slutsky.lean](src/Probability/Slutsky.lean) 证明：若分子依分布收敛、分母依概率收敛到非零常数，
+[Slutsky.lean](src/Probability/Limits/Slutsky.lean) 证明：若分子依分布收敛、分母依概率收敛到非零常数，
 商就依分布收敛到相应的商。分子和分母不必独立。
 
-[Inference.lean](src/Probability/Inference.lean) 要求相互独立、同分布、平方可积且 $\sigma^2>0$。
+[MeanInterval.lean](src/Probability/Inference/MeanInterval.lean) 要求相互独立、同分布、平方可积且 $\sigma^2>0$。
 令 $S_n$ 为经验方差的平方根。由 $S_n/\sigma\xrightarrow{\mathbb P}1$ 和 Slutsky 定理，得到学生化均值的正态极限。
 对固定临界值 $z\ge 0$，还证明了双侧区间的覆盖率极限：
 
@@ -196,7 +196,7 @@ $$
 ## 双侧均值检验
 
 要检验 $H_0:m=m_0$ 对 $H_1:m\ne m_0$，给定临界值 $z>0$，
-[HypothesisTest.lean](src/Probability/HypothesisTest.lean) 将拒绝域定义为
+[HypothesisTest.lean](src/Probability/Inference/HypothesisTest.lean) 将拒绝域定义为
 
 $$
 R_n=\bigl\{\sqrt n\,\lvert A_n-m_0\rvert>zS_n\bigr\}.
@@ -206,7 +206,7 @@ $$
 等于端点时不拒绝。若 $S_n>0$，这等价于学生化统计量的绝对值大于 $z$；
 若 $S_n=0$，则恰在 $A_n\ne m_0$ 时拒绝。两种情况都无需约定如何解释除零。
 
-[TestLimits.lean](src/Probability/TestLimits.lean) 证明了临界值的存在性和拒绝概率的极限：
+[TestLimits.lean](src/Probability/Inference/TestLimits.lean) 证明了临界值的存在性和拒绝概率的极限：
 
 - **显著性水平**：对每个 $0<\alpha<1$，存在 $z>0$ 使 $\mathbb P(-z\le Z\le z)=1-\alpha$，
   其中 $Z$ 服从标准正态分布。证明用到中心区间概率的连续性和中间值定理。
@@ -225,11 +225,11 @@ $$
 
 ### 为什么是 $k/n$？
 
-**矩估计。** [Bernoulli.lean](src/Probability/Bernoulli.lean) 从成功事件的概率出发，
+**矩估计。** [Estimation.lean](src/Probability/Bernoulli/Estimation.lean) 从成功事件的概率出发，
 利用取值为 $0$ 或 $1$ 的变量就是该事件的指示函数，证明 $\mathbb E[X]=p$。令总体一阶矩等于样本均值，
 得到 $p=q$。
 
-**极大似然估计。** [BernoulliLikelihood.lean](src/Probability/BernoulliLikelihood.lean)
+**极大似然估计。** [Likelihood.lean](src/Probability/Bernoulli/Likelihood.lean)
 先用相互独立性推导指定有序样本的概率。把样本固定，让候选参数 $t$ 在 $[0,1]$ 上变化：
 
 $$
@@ -263,26 +263,26 @@ $$
 独立抛两次公平硬币。只看第一次是否为正面，也是正面概率的无偏估计，但方差为 $1/4$。
 用两次的正面频率，方差降到 $1/8$。还能做得更好吗？
 
-[有序样本模型](src/Probability/BernoulliExperiment.lean) 允许估计量 $T$ 使用全部 $n$ 次试验的结果和顺序。
+[有序样本模型](src/Probability/Bernoulli/Experiment.lean) 允许估计量 $T$ 使用全部 $n$ 次试验的结果和顺序。
 每份布尔序列 $x$ 的概率沿用上一节的似然，所有序列的概率之和为 $1$。
 这里的无偏性要求**同一个** $T$ 对每个 $0<p<1$ 都满足 $\mathbb E_p[T]=p$。
 如果只要求在 $p=1/2$ 时正确，常量 $1/2$ 的方差就是零，下面的下界便不成立。
 
 ### 从似然导数到 Fisher 信息量
 
-记 $K$ 为成功次数，$Q_n=K/n$。[得分函数](src/Probability/BernoulliScore.lean) 是对数似然的导数：
+记 $K$ 为成功次数，$Q_n=K/n$。[得分函数](src/Probability/Efficiency/Score.lean) 是对数似然的导数：
 
 $$
 U_p(x)=\frac{d}{dp}\log L_x(p)=\frac{K(x)-np}{p(1-p)}.
 $$
 
-[信息量证明](src/Probability/FisherInformation.lean) 对有限求和逐项求导。
+[信息量证明](src/Probability/Efficiency/FisherInformation.lean) 对有限求和逐项求导。
 对总概率 $1$ 求导得到 $\mathbb E_p[U_p]=0$。对无偏性等式求导得到 $\mathbb E_p[(T-p)U_p]=1$。
 成功频率满足 $Q_n-p=p(1-p)U_p/n$，代入即得 $I_n(p)=\mathbb E_p[U_p^2]=n/(p(1-p))$。
 
 ### 方差下界和取等条件
 
-[CramerRao.lean](src/Probability/CramerRao.lean) 对 $n\ge 1$、$0<p<1$ 证明了精确等式：
+[CramerRao.lean](src/Probability/Efficiency/CramerRao.lean) 对 $n\ge 1$、$0<p<1$ 证明了精确等式：
 
 $$
 \operatorname{Var}_p(T)-\frac{p(1-p)}n=\mathbb E_p\bigl[(T-Q_n)^2\bigr]\ge 0.
@@ -307,7 +307,7 @@ $R(p,T)=\mathbb E_p[(T-p)^2]$，其中既包括方差，也包括偏差的平方
 
 ### 怎样让风险与参数无关？
 
-设 $n\ge 1$，$K$ 为成功次数。[BernoulliRisk.lean](src/Probability/BernoulliRisk.lean)
+设 $n\ge 1$，$K$ 为成功次数。[Risk.lean](src/Probability/Decision/Risk.lean)
 将成功频率向 $1/2$ 收缩，得到估计量
 
 $$
@@ -328,9 +328,9 @@ $$
 ### 为什么没有更低的最坏风险？
 
 取对称先验 $p\sim\operatorname{Beta}(a,a)$，其中 $a>0$。记 $B_a(T)$ 为按这个先验平均的风险，
-$w_a(x)$ 为观测到有序样本 $x$ 的边际概率。[BetaPrior.lean](src/Probability/BetaPrior.lean)
+$w_a(x)$ 为观测到有序样本 $x$ 的边际概率。[BetaPrior.lean](src/Probability/Decision/BetaPrior.lean)
 证明每个 $w_a(x)>0$，并计算出后验均值 $m_a(x)=(K(x)+a)/(n+2a)$。
-[BayesRisk.lean](src/Probability/BayesRisk.lean) 逐份样本展开平方，得到
+[BayesRisk.lean](src/Probability/Decision/BayesRisk.lean) 逐份样本展开平方，得到
 
 $$
 B_a(T)-B_a(m_a)=\sum_{x\in\{0,1\}^n}w_a(x)\bigl(T(x)-m_a(x)\bigr)^2\ge 0.
@@ -343,7 +343,7 @@ $$
 =\frac{1}{4(\sqrt n+1)^2}.
 $$
 
-[Minimax.lean](src/Probability/Minimax.lean) 证明收缩估计达到这个下界：
+[Minimax.lean](src/Probability/Decision/Minimax.lean) 证明收缩估计达到这个下界：
 
 $$
 \inf_{T:\{0,1\}^n\to\mathbb R}\ \sup_{p\in[0,1]} R(p,T)

@@ -1,6 +1,6 @@
 module
 
-public import Probability.BernoulliExperiment
+public import Probability.Bernoulli.Experiment
 public import Mathlib.Probability.Distributions.Beta
 
 @[expose] public section

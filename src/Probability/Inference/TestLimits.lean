@@ -1,6 +1,6 @@
 module
 
-public import Probability.HypothesisTest
+public import Probability.Inference.HypothesisTest
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 public section

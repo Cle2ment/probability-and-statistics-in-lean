@@ -1,6 +1,6 @@
 module
 
-public import Probability.CramerRao
+public import Probability.Efficiency.CramerRao
 
 @[expose] public section
 

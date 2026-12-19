@@ -1,4 +1,4 @@
-import Probability.Basic
+import Probability.Finite.Basic
 
 /-!
 同一概率空间上的有限个观测。列表长度就是样本量，按位置而非按取值区分观测。

@@ -1,7 +1,7 @@
 module
 
-public import Probability.BernoulliRisk
-public import Probability.BetaPrior
+public import Probability.Decision.Risk
+public import Probability.Decision.BetaPrior
 
 @[expose] public section
 

@@ -1,7 +1,7 @@
 module
 
-public import Probability.BernoulliExperiment
-public import Probability.BernoulliScore
+public import Probability.Bernoulli.Experiment
+public import Probability.Efficiency.Score
 
 @[expose] public section
 

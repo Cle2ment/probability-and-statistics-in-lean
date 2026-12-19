@@ -1,4 +1,4 @@
-import Probability.Sample
+import Probability.Finite.Sample
 
 namespace Probability
 

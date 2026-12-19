@@ -1,6 +1,6 @@
 module
 
-public import Probability.WeakLaw
+public import Probability.Limits.WeakLaw
 
 @[expose] public section
 

@@ -1,6 +1,6 @@
 module
 
-public import Probability.Fluctuations
+public import Probability.Limits.Fluctuations
 public import Mathlib.Probability.CentralLimitTheorem
 import Mathlib.MeasureTheory.Measure.LevyConvergence
 import Mathlib.MeasureTheory.Measure.Portmanteau

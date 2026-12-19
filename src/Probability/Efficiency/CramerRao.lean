@@ -1,6 +1,6 @@
 module
 
-public import Probability.FisherInformation
+public import Probability.Efficiency.FisherInformation
 
 public section
 

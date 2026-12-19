@@ -1,7 +1,7 @@
 module
 
-public import Probability.Consistency
-public import Probability.CentralLimit
+public import Probability.Inference.Consistency
+public import Probability.Limits.CentralLimit
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 public section

@@ -1,6 +1,6 @@
 module
 
-public import Probability.BernoulliLikelihood
+public import Probability.Bernoulli.Likelihood
 
 @[expose] public section
 

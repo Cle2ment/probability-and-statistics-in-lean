@@ -1,6 +1,6 @@
 module
 
-public import Probability.RealMoments
+public import Probability.Limits.RealMoments
 
 @[expose] public section
 

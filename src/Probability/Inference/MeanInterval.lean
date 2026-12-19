@@ -1,8 +1,8 @@
 module
 
-public import Probability.Consistency
-public import Probability.Slutsky
-public import Probability.CentralLimit
+public import Probability.Inference.Consistency
+public import Probability.Limits.Slutsky
+public import Probability.Limits.CentralLimit
 
 @[expose] public section
 

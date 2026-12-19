@@ -1,5 +1,5 @@
-import Probability.Independence
-import Probability.Sample
+import Probability.Finite.Independence
+import Probability.Finite.Sample
 
 /-!
 把每次模拟的输出看作同一个有限概率空间上的随机变量。

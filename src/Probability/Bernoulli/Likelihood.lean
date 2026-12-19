@@ -1,6 +1,6 @@
 module
 
-public import Probability.RealMoments
+public import Probability.Limits.RealMoments
 public import Mathlib.Probability.IdentDistrib
 import Mathlib.Analysis.MeanInequalities
 

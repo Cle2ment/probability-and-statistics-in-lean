@@ -1,6 +1,6 @@
 module
 
-public import Probability.Inference
+public import Probability.Inference.MeanInterval
 
 @[expose] public section
 

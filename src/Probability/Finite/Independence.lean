@@ -1,4 +1,4 @@
-import Probability.Basic
+import Probability.Finite.Basic
 
 /-!
 有限离散分布上的随机变量与事件独立性。

@@ -1,6 +1,6 @@
 module
 
-public import Probability.BayesRisk
+public import Probability.Decision.BayesRisk
 
 @[expose] public section
 
