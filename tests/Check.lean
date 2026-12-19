@@ -605,3 +605,28 @@ example {n : ℕ} (hn : 0 < n) (T : Outcome n → ℝ) (hu : Unbiased T)
   exact hx (congrFun ((hu.efficient_iff hn hp).mp he.symm) x)
 
 end CramerRao
+
+#print axioms RealValued.Bernoulli.betaDensity_nonneg
+#print axioms RealValued.Bernoulli.betaDensity_integral
+#print axioms RealValued.Bernoulli.integrable_mul_betaDensity
+#print axioms RealValued.Bernoulli.beta_update
+#print axioms RealValued.Bernoulli.beta_first_moment
+#print axioms RealValued.Bernoulli.priorWeight_pos
+#print axioms RealValued.Bernoulli.posterior_mass
+#print axioms RealValued.Bernoulli.posterior_first_moment
+
+section BetaPrior
+
+open Probability.RealValued.Bernoulli
+
+-- 均匀先验下，两次都成功的后验均值为 3/4，区别于极大似然估计 1。
+example : posteriorMean 1 (fun _ : Fin 2 => true) = 3 / 4 := by
+  norm_num [posteriorMean, successes]
+
+-- 样本为空时，后验均值仍然是对称先验的均值。
+example (x : Outcome 0) {a : ℝ} (ha : 0 < a) : posteriorMean a x = 1 / 2 := by
+  simp only [posteriorMean, successes, Finset.univ_eq_empty, Finset.filter_empty,
+    Finset.card_empty, Nat.cast_zero, zero_add]
+  field_simp
+
+end BetaPrior
