@@ -1,4 +1,8 @@
-import Std
+module
+
+public import Std
+
+@[expose] public section
 
 /-!
 有限离散概率空间。用有理数精确计算，不对样本点数作上界假设。
@@ -15,7 +19,8 @@ structure Atom (Ω : Type) where
   weight : Rat
   nonneg : 0 ≤ weight
 
-private def weightedSum (rows : List (Atom Ω)) (X : Ω → Rat) : Rat :=
+/-- 对未归一化的行求加权和，使期望可以在导入后继续归约计算。 -/
+def weightedSum (rows : List (Atom Ω)) (X : Ω → Rat) : Rat :=
   (rows.map fun r => r.weight * X r.outcome).sum
 
 structure Distribution (Ω : Type) where
