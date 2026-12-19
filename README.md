@@ -1,6 +1,6 @@
 # 概率论与数理统计 · Lean 证明
 
-用 Lean 4 从样本均值的误差界和极限定理出发，推导[未知方差下的置信区间](#总体方差未知时的统计推断)、[双侧均值检验](#双侧均值检验)和[伯努利参数估计](#伯努利参数估计)，并证明[成功频率的最优性](#成功频率的最优性)。
+用 Lean 4 从样本均值的误差界和极限定理出发，推导[未知方差下的置信区间](#总体方差未知时的统计推断)、[双侧均值检验](#双侧均值检验)和[伯努利参数估计](#伯努利参数估计)，并比较[最小方差无偏估计](#成功频率的最优性)与[极小极大估计](#平方损失下的极小极大估计)。
 
 - **有限离散模型**：用有理数表示权重与随机变量，可精确计算反例和取等情形。
 - **一般概率空间**：用 Mathlib 的测度、积分和实值随机变量证明[弱大数定律](#弱大数定律)和[中心极限定理](#中心极限定理)。
@@ -12,7 +12,7 @@
 
 ```powershell
 $env:MATHLIB_CACHE_DIR = Join-Path $PWD ".lake/mathlib-cache"
-lake exe cache get Mathlib.Probability.Moments.Variance Mathlib.Probability.StrongLaw Mathlib.MeasureTheory.Function.ConvergenceInMeasure Mathlib.Analysis.SpecificLimits.Basic Mathlib.Probability.CentralLimitTheorem Mathlib.Analysis.SpecialFunctions.Log.Deriv
+lake exe cache get Mathlib.Probability.Moments.Variance Mathlib.Probability.StrongLaw Mathlib.MeasureTheory.Function.ConvergenceInMeasure Mathlib.Analysis.SpecificLimits.Basic Mathlib.Probability.CentralLimitTheorem Mathlib.Analysis.SpecialFunctions.Log.Deriv Mathlib.Probability.Distributions.Beta
 ```
 
 日常验证：
@@ -294,6 +294,68 @@ $$
 这是伯努利模型的有限样本结论，不需要令 $n\to\infty$，也不比较有偏估计量。
 [验证用例](tests/Check.lean) 包括空样本、两次抛掷只看第一次、$100$ 次公平抛掷的方差下界 $1/400$，
 以及只在一点无偏的反例。
+
+## 平方损失下的极小极大估计
+
+只抛一次硬币。成功频率只能取 $0$ 或 $1$。如果把这两个答案分别改成 $1/4$ 和 $3/4$，会怎样？
+
+- 当 $p=1/2$ 时，均方误差从 $1/4$ 降到 $1/16$。
+- 当 $p=0$ 或 $p=1$ 时，成功频率原本完全准确，改动后均方误差反而升到 $1/16$。
+
+这里改善的是**最坏情形**，并非每个参数点。允许估计量有偏后，比较的是平方损失风险
+$R(p,T)=\mathbb E_p[(T-p)^2]$，其中既包括方差，也包括偏差的平方。
+
+### 怎样让风险与参数无关？
+
+设 $n\ge 1$，$K$ 为成功次数。[BernoulliRisk.lean](src/Probability/BernoulliRisk.lean)
+将成功频率向 $1/2$ 收缩，得到估计量
+
+$$
+\widetilde p=\frac{K+\sqrt n/2}{n+\sqrt n}
+=\frac{\sqrt n}{\sqrt n+1}Q_n+\frac{1}{\sqrt n+1}\cdot\frac12.
+$$
+
+把频率的方差和收缩引入的偏差代入，得到
+
+$$
+R(p,\widetilde p)
+=\frac{p(1-p)+(p-1/2)^2}{(\sqrt n+1)^2}
+=\frac{1}{4(\sqrt n+1)^2}.
+$$
+
+该等式对整个 $[0,1]$ 成立，包括两个端点。但风险恒定还不能排除另一个估计量在所有参数处都做得更好。
+
+### 为什么没有更低的最坏风险？
+
+取对称先验 $p\sim\operatorname{Beta}(a,a)$，其中 $a>0$。记 $B_a(T)$ 为按这个先验平均的风险，
+$w_a(x)$ 为观测到有序样本 $x$ 的边际概率。[BetaPrior.lean](src/Probability/BetaPrior.lean)
+证明每个 $w_a(x)>0$，并计算出后验均值 $m_a(x)=(K(x)+a)/(n+2a)$。
+[BayesRisk.lean](src/Probability/BayesRisk.lean) 逐份样本展开平方，得到
+
+$$
+B_a(T)-B_a(m_a)=\sum_{x\in\{0,1\}^n}w_a(x)\bigl(T(x)-m_a(x)\bigr)^2\ge 0.
+$$
+
+选取 $a=\sqrt n/2$，后验均值恰好就是 $\widetilde p$。由于平均风险不会超过最坏风险，
+
+$$
+\sup_{p\in[0,1]}R(p,T)\ge B_a(T)\ge B_a(\widetilde p)
+=\frac{1}{4(\sqrt n+1)^2}.
+$$
+
+[Minimax.lean](src/Probability/Minimax.lean) 证明收缩估计达到这个下界：
+
+$$
+\inf_{T:\{0,1\}^n\to\mathbb R}\ \sup_{p\in[0,1]} R(p,T)
+=\frac{1}{4(\sqrt n+1)^2}.
+$$
+
+若另一个估计量也达到下界，上面的平均风险差就必须为零。每项权重都严格为正，
+因此它在每份样本上的输出都与 $\widetilde p$ 相同。这证明了极小极大估计的唯一性，无需假设无偏。
+
+相比之下，成功频率的最坏风险为 $1/(4n)$，在 $p=1/2$ 处达到。
+[验证用例](tests/Check.lean) 中，$n=100$ 时收缩将最坏风险从 $1/400$ 降至 $1/484$。
+空样本不适用上述收缩公式。
 
 ## 版权与许可
 
