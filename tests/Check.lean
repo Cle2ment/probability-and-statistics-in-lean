@@ -392,3 +392,61 @@ example (c m₀ z : ℝ) (hne : c ≠ m₀) :
   simpa using hne
 
 end TestLimits
+
+#print axioms RealValued.bernoulliLikelihood_lt
+#print axioms RealValued.average_eq_success_frequency
+#print axioms RealValued.bernoulli_mle_iff
+#print axioms RealValued.bernoulli_sample_probability
+
+section BernoulliLikelihood
+
+open Probability.RealValued
+
+-- 空样本的似然恒为 1，不能删去唯一性定理中的 n > 0。
+example (p : ℝ) : bernoulliLikelihood 0 0 p = 1 := by simp [bernoulliLikelihood]
+
+-- 全失败或全成功时，最优值在参数区间的端点，且优于任何其他可行参数。
+example (p : ℝ) (hp : p ∈ Set.Ioc (0 : ℝ) 1) :
+    bernoulliLikelihood 4 0 p < bernoulliLikelihood 4 0 0 := by
+  convert bernoulliLikelihood_lt (n := 4) (k := 0) (p := p) (by decide) (by decide)
+    ⟨hp.1.le, hp.2⟩ (by simpa using hp.1.ne') using 1
+  norm_num
+
+example (p : ℝ) (hp : p ∈ Set.Ico (0 : ℝ) 1) :
+    bernoulliLikelihood 4 4 p < bernoulliLikelihood 4 4 1 := by
+  convert bernoulliLikelihood_lt (n := 4) (k := 4) (p := p) (by decide) (by decide)
+    ⟨hp.1, hp.2.le⟩ (by norm_num; exact hp.2.ne) using 1
+  norm_num
+
+-- 对有序样本 (1,0,1)，验证任意候选参数是极大点当且仅当它等于 2/3。
+example {Ω : Type*} (X : ℕ → Ω → ℝ) (ω : Ω) (h₀ : X 0 ω = 1)
+    (h₁ : X 1 ω = 0) (h₂ : X 2 ω = 1) (p : ℝ) :
+    (p ∈ Set.Icc (0 : ℝ) 1 ∧
+      IsMaxOn (bernoulliLikelihood 3 (successCount (fun i => X i ω) 3)) (Set.Icc 0 1) p) ↔
+      p = 2 / 3 := by
+  have h01 : ∀ i < 3, X i ω = 0 ∨ X i ω = 1 := by
+    intro i hi
+    interval_cases i <;> simp [h₀, h₁, h₂]
+  rw [bernoulli_mle_iff X (by decide) ω h01 p]
+  norm_num [average_apply, Finset.sum_range_succ, h₀, h₁, h₂]
+
+-- 公平硬币的指定序列 (1,0,1) 概率为 1/8，不是「任意两次正面」的 3/8。
+open MeasureTheory ProbabilityTheory in
+example {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    {X : ℕ → Ω → ℝ} (h01 : ∀ i ω, X i ω = 0 ∨ X i ω = 1)
+    (hi : iIndepFun X μ) (hd : ∀ i, IdentDistrib (X i) (X 0) μ μ)
+    (hp : μ.real {ω | X 0 ω = 1} = 1 / 2) :
+    μ.real {ω | ∀ i < 3, X i ω = if i = 1 then 0 else 1} = 1 / 8 := by
+  let x (i : ℕ) : ℝ := if i = 1 then 0 else 1
+  have hx : ∀ i < 3, x i = 0 ∨ x i = 1 := by
+    intro i _
+    unfold x
+    split <;> simp
+  rw [bernoulli_sample_probability h01 hi hd hp x hx]
+  have hk : successCount x 3 = 2 := by
+    simp [successCount, x]
+    decide +kernel
+  rw [hk]
+  norm_num [bernoulliLikelihood]
+
+end BernoulliLikelihood
