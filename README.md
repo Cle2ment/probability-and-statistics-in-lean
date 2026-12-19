@@ -28,6 +28,17 @@
 用 `import Probability` 导入[全部证明](src/Probability.lean)，也可以只导入一个主题，例如 `import Probability.Testing`。
 [测试总入口](tests/Check.lean)汇总各主题的检查。
 
+## 论文选读
+
+抛三次硬币，正反面都出现的概率是多少？只抛两次就能无偏估计这个概率，却不能让检验恰好以这个概率拒绝原假设。
+《伯努利检验功效函数的 Bernstein 系数判据与最小样本量》从这个例子出发，比较三类检验所需的最小样本量。
+
+| 第 1 页 · 两次与三次抛掷的系数对比 | 第 4 页 · 最小样本量的推导与阶梯图 |
+|:---:|:---:|
+| [![论文第 1 页：同一条二次曲线的二阶系数越过 1，三阶系数均不超过 1](paper/preview/page-1.png)](paper/preview/page-1.png) | [![论文第 4 页：定理 4 给出最小样本量公式，阶梯图标出各区间的开闭端点](paper/preview/page-4.png)](paper/preview/page-4.png) |
+
+点击上图可放大查看。也可以[阅读全文（PDF）](paper/bernstein.pdf)，或按[定理对照表](paper/README.md#对照证明)查找 Lean 证明。
+
 ## 运行
 
 在 Windows 上可用 `scoop install main/elan` 安装工具链管理器，再打开新终端。
