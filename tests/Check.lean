@@ -63,3 +63,28 @@ example : pair.mean (fun ω => squaredDeviations flips (sampleMean flips) ω / 2
   decide +kernel
 
 example : pair.mean (sampleVariance flips) = 1/4 := by decide +kernel
+
+#print axioms Distribution.sampleMean_tail_le
+#print axioms Distribution.monteCarlo_guarantee
+
+-- 直接展开四种等概率结果，证明对任意变换 f、g 都能分解。
+private theorem flips_independent : flips.Pairwise pair.Independent := by
+  simp [flips, List.pairwise_cons]
+  intro f g
+  let avg (a b c d : Rat) := 1/4 * a + (1/4 * b + (1/4 * c + (1/4 * d + 0)))
+  change avg (f 0 * g 0) (f 0 * g 1) (f 1 * g 0) (f 1 * g 1) =
+    avg (f 0) (f 0) (f 1) (f 1) * avg (g 0) (g 1) (g 0) (g 1)
+  unfold avg
+  grind
+
+-- n = 2 恰好满足 v / (δε²) = 2，且失败概率也恰好等于 δ。
+example : pair.prob (fun ω =>
+    sampleMean flips ω - 1/2 ≤ -(1/2) ∨ 1/2 ≤ sampleMean flips ω - 1/2) ≤ 1/2 := by
+  have hμ : ∀ Y ∈ flips, pair.mean Y = 1/2 := by simp [flips]; decide +kernel
+  have hv : ∀ Y ∈ flips, pair.variance Y = 1/4 := by simp [flips]; decide +kernel
+  exact pair.monteCarlo_guarantee (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) hμ hv flips_independent (by decide +kernel)
+
+example : pair.prob (fun ω =>
+    sampleMean flips ω - 1/2 ≤ -(1/2) ∨ 1/2 ≤ sampleMean flips ω - 1/2) = 1/2 := by
+  decide +kernel
