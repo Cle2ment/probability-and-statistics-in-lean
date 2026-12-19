@@ -1,1 +1,3 @@
 import Probability.Confidence.Inversion
+import Probability.Confidence.ClopperPearson
+import Probability.Confidence.Endpoints
