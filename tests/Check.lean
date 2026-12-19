@@ -3,6 +3,12 @@ import Probability
 open Probability
 
 #print axioms Distribution.mean_add
+#print axioms Distribution.mean_const
+#print axioms Distribution.mean_scale
+#print axioms Distribution.mean_sub
+#print axioms Distribution.mean_centered
+#print axioms Distribution.covariance_add_right
+#print axioms Distribution.variance_scale
 #print axioms Distribution.variance_add
 #print axioms Distribution.variance_add_of_uncorrelated
 #print axioms Distribution.chebyshev

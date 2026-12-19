@@ -42,6 +42,54 @@ theorem mean_add : p.mean (fun ω => X ω + Y ω) = p.mean X + p.mean Y := by
     simp only [List.map_cons, List.sum_cons]
     grind
 
+theorem mean_const (c : Rat) : p.mean (fun _ => c) = c := by
+  have scale (rows : List (Atom Ω)) :
+      weightedSum rows (fun _ => c) = (rows.map Atom.weight).sum * c := by
+    unfold weightedSum
+    induction rows with
+    | nil => simp [Rat.zero_mul]
+    | cons r rs ih =>
+      simp only [List.map_cons, List.sum_cons, ih, Rat.add_mul]
+  unfold mean
+  rw [scale, p.normalized, Rat.one_mul]
+
+theorem mean_scale (c : Rat) :
+    p.mean (fun ω => c * X ω) = c * p.mean X := by
+  unfold mean weightedSum
+  induction p.rows with
+  | nil => simp [Rat.mul_zero]
+  | cons r rs ih =>
+    simp only [List.map_cons, List.sum_cons, ih]
+    grind
+
+theorem mean_sub :
+    p.mean (fun ω => X ω - Y ω) = p.mean X - p.mean Y := by
+  have eq : (fun ω => X ω - Y ω) = (fun ω => X ω + (-1) * Y ω) := by
+    funext ω
+    grind
+  rw [eq, p.mean_add, p.mean_scale]
+  grind
+
+theorem mean_centered : p.mean (p.centered X) = 0 := by
+  unfold centered
+  rw [p.mean_sub, p.mean_const, Rat.sub_self]
+
+theorem covariance_add_right (Z : Ω → Rat) :
+    p.covariance X (fun ω => Y ω + Z ω) = p.covariance X Y + p.covariance X Z := by
+  unfold covariance centered
+  rw [← p.mean_add, p.mean_add Y Z]
+  congr 1
+  funext ω
+  grind
+
+theorem variance_scale (c : Rat) :
+    p.variance (fun ω => c * X ω) = c ^ 2 * p.variance X := by
+  unfold variance centered
+  rw [← p.mean_scale, p.mean_scale X c]
+  congr 1
+  funext ω
+  grind
+
 /-- 和的方差公式。只有协方差为零时，两个方差才可以直接相加。 -/
 theorem variance_add :
     p.variance (fun ω => X ω + Y ω) =
