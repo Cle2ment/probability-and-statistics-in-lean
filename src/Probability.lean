@@ -7,3 +7,4 @@ import Probability.Decision
 import Probability.Sufficiency
 import Probability.Testing
 import Probability.Distributions
+import Probability.Multivariate

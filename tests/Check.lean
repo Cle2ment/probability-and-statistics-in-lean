@@ -7,3 +7,4 @@ import Check.Decision
 import Check.Sufficiency
 import Check.Testing
 import Check.Distributions
+import Check.Multivariate
