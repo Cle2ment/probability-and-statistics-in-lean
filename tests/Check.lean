@@ -323,3 +323,39 @@ example [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] {X : �
   simpa only [hm, meanInterval, empiricalStdDev, he] using meanInterval_coverage h₂ hv hi hd z
 
 end Inference
+
+#print axioms RealValued.reject_iff_not_mem_interval
+#print axioms RealValued.reject_iff_studentized
+#print axioms RealValued.reject_iff_of_stdDev_zero
+#print axioms RealValued.rejectionRegion_nullMeasurable
+#print axioms RealValued.rejection_prob_eq
+#print axioms RealValued.typeI_error_limit
+
+section HypothesisTest
+
+open Probability.RealValued MeasureTheory ProbabilityTheory Filter
+open scoped Topology
+
+variable {Ω : Type*}
+
+-- 临界值取等时不拒绝。区间的左右两个端点都属于不拒绝域。
+example (X : ℕ → Ω → ℝ) (ω : Ω) (h₀ : X 0 ω = 0) (h₁ : X 1 ω = 2) :
+    ω ∉ rejectionRegion X 0 (Real.sqrt 2) 2 ∧ ω ∉ rejectionRegion X 2 (Real.sqrt 2) 2 := by
+  norm_num [rejectionRegion, fluctuation, empiricalStdDev, empiricalVariance, average_apply,
+    Finset.sum_range_succ, h₀, h₁, abs_mul, abs_of_nonneg (Real.sqrt_nonneg _)]
+
+-- 单次观测的样本方差为零，但若观测值与原假设不同，检验仍会拒绝。
+example (X : ℕ → Ω → ℝ) (ω : Ω) (m₀ z : ℝ) (hne : m₀ ≠ X 0 ω) :
+    studentized X m₀ 1 ω = 0 ∧ ω ∈ rejectionRegion X m₀ z 1 := by
+  rw [reject_iff_not_mem_interval X m₀ z (by decide) ω]
+  simp [studentized, meanInterval, empiricalStdDev, empiricalVariance, average_apply, hne]
+
+-- z = 0 时，非退化正态在零点没有质量，因此原假设下的拒绝概率趋于一。
+example [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] {X : ℕ → Ω → ℝ}
+    (h₂ : MemLp (X 0) 2 μ) (hv : 0 < variance (X 0) μ)
+    (hi : iIndepFun X μ) (hd : ∀ i, IdentDistrib (X i) (X 0) μ μ) :
+    Tendsto (fun n => μ.real (rejectionRegion X (∫ ω, X 0 ω ∂μ) 0 n)) atTop (𝓝 1) := by
+  have : NullSingletonClass (gaussianReal 0 1) := nullSingletonClass_gaussianReal one_ne_zero
+  simpa [measureReal_def] using typeI_error_limit h₂ hv hi hd rfl 0
+
+end HypothesisTest
