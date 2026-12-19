@@ -1,6 +1,6 @@
 # 概率论与数理统计 · Lean 证明
 
-用 Lean 4 从样本均值的误差界和极限定理出发，推导[未知方差下的置信区间](#总体方差未知时的统计推断)、[双侧均值检验](#双侧均值检验)和[伯努利参数估计](#伯努利参数估计)。
+用 Lean 4 从样本均值的误差界和极限定理出发，推导[未知方差下的置信区间](#总体方差未知时的统计推断)、[双侧均值检验](#双侧均值检验)和[伯努利参数估计](#伯努利参数估计)，并证明[成功频率的最优性](#成功频率的最优性)。
 
 - **有限离散模型**：用有理数表示权重与随机变量，可精确计算反例和取等情形。
 - **一般概率空间**：用 Mathlib 的测度、积分和实值随机变量证明[弱大数定律](#弱大数定律)和[中心极限定理](#中心极限定理)。
@@ -12,7 +12,7 @@
 
 ```powershell
 $env:MATHLIB_CACHE_DIR = Join-Path $PWD ".lake/mathlib-cache"
-lake exe cache get Mathlib.Probability.Moments.Variance Mathlib.Probability.StrongLaw Mathlib.MeasureTheory.Function.ConvergenceInMeasure Mathlib.Analysis.SpecificLimits.Basic Mathlib.Probability.CentralLimitTheorem
+lake exe cache get Mathlib.Probability.Moments.Variance Mathlib.Probability.StrongLaw Mathlib.MeasureTheory.Function.ConvergenceInMeasure Mathlib.Analysis.SpecificLimits.Basic Mathlib.Probability.CentralLimitTheorem Mathlib.Analysis.SpecialFunctions.Log.Deriv
 ```
 
 日常验证：
@@ -249,6 +249,43 @@ L(t) = t^k (1−t)^(n−k)
 
 [验证用例](tests/Check.lean) 检查了一阶矩方程与似然极大条件的等价性，以及 p = 1 时的退化极限。
 似然的唯一极大点描述的是固定数据下的参数选择，并不直接证明估计量在所有无偏估计中方差最小。
+
+## 成功频率的最优性
+
+独立抛两次公平硬币。只看第一次是否为正面，也是正面概率的无偏估计，但方差为 1/4。
+用两次的正面频率，方差降到 1/8。还能做得更好吗？
+
+[有序样本模型](src/Probability/BernoulliExperiment.lean) 允许估计量 T 使用全部 n 次试验的结果和顺序。
+每份布尔序列 x 的概率沿用上一节的似然，所有序列的概率之和为 1。
+这里的无偏性要求**同一个** T 对每个 0 < p < 1 都满足 Eₚ[T] = p。
+如果只要求在 p = 1/2 时正确，常量 1/2 的方差就是零，下面的下界便不成立。
+
+### 从似然导数到 Fisher 信息量
+
+记 K 为成功次数，Qₙ = K/n。[得分函数](src/Probability/BernoulliScore.lean) 是对数似然的导数：
+
+```text
+Uₚ(x) = (d/dp) log Lₓ(p) = (K(x) − np) / (p(1−p))
+```
+
+[信息量证明](src/Probability/FisherInformation.lean) 对有限求和逐项求导。
+对总概率 1 求导得到 Eₚ[Uₚ] = 0。对无偏性等式求导得到 Eₚ[(T−p)Uₚ] = 1。
+成功频率满足 Qₙ − p = p(1−p)Uₚ/n，代入即得 Iₙ(p) = Eₚ[Uₚ²] = n/(p(1−p))。
+
+### 方差下界和取等条件
+
+[CramerRao.lean](src/Probability/CramerRao.lean) 对 n ≥ 1、0 < p < 1 证明了精确等式：
+
+```text
+Varₚ(T) − p(1−p)/n = Eₚ[(T − Qₙ)²] ≥ 0
+```
+
+因此 Varₚ(T) ≥ 1/Iₙ(p)。成功频率达到下界，且每份有序样本的概率都严格为正。
+只要在一个内部参数处取等，T 就必须在每份样本上与成功频率完全一致。
+
+这是伯努利模型的有限样本结论，不需要令 n 趋于无穷，也不比较有偏估计量。
+[验证用例](tests/Check.lean) 包括空样本、两次抛掷只看第一次、100 次公平抛掷的方差下界 1/400，
+以及只在一点无偏的反例。
 
 ## 版权与许可
 
