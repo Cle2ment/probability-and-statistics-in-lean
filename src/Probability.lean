@@ -8,3 +8,4 @@ import Probability.Sufficiency
 import Probability.Testing
 import Probability.Distributions
 import Probability.Multivariate
+import Probability.Conditioning
