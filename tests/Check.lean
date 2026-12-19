@@ -46,3 +46,20 @@ example :
 
 -- 同一枚硬币的结果重复记录两次，均值的方差不会减半。
 example : coin.variance (sampleMean [X, X]) = 1 / 4 := by decide +kernel
+
+#print axioms squaredDeviations_sampleMean
+#print axioms Distribution.mean_squaredDeviations
+#print axioms Distribution.mean_sampleVariance
+
+-- 最小可校正样本量 n = 2。两次抛掷只有在结果不同时才产生非零离差。
+private def pair : Distribution (Bool × Bool) where
+  rows := [⟨(false, false), 1/4, by decide +kernel⟩, ⟨(false, true), 1/4, by decide +kernel⟩,
+    ⟨(true, false), 1/4, by decide +kernel⟩, ⟨(true, true), 1/4, by decide +kernel⟩]
+  normalized := by decide +kernel
+
+private def flips : List (Bool × Bool → Rat) := [fun ω => X ω.1, fun ω => X ω.2]
+
+example : pair.mean (fun ω => squaredDeviations flips (sampleMean flips) ω / 2) = 1/8 := by
+  decide +kernel
+
+example : pair.mean (sampleVariance flips) = 1/4 := by decide +kernel
