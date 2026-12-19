@@ -22,3 +22,4 @@ import Probability.CramerRao
 import Probability.BetaPrior
 import Probability.BernoulliRisk
 import Probability.BayesRisk
+import Probability.Minimax

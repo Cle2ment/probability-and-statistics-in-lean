@@ -677,3 +677,49 @@ example : bayesRisk 1 (posteriorMean 1 : Outcome 1 → ℝ) <
   norm_num [posteriorMean, frequency, successes] at hx
 
 end BayesRisk
+
+#print axioms RealValued.Bernoulli.worstRisk_attained
+#print axioms RealValued.Bernoulli.risk_le_worstRisk
+#print axioms RealValued.Bernoulli.bayesRisk_le_worstRisk
+#print axioms RealValued.Bernoulli.posteriorMean_eq_shrink
+#print axioms RealValued.Bernoulli.shrink_bayesRisk
+#print axioms RealValued.Bernoulli.minimax_lower_bound
+#print axioms RealValued.Bernoulli.shrink_worstRisk
+#print axioms RealValued.Bernoulli.minimax_iff
+#print axioms RealValued.Bernoulli.minimax_eq
+#print axioms RealValued.Bernoulli.frequency_worstRisk
+#print axioms RealValued.Bernoulli.shrink_strictly_better_worstRisk
+
+section Minimax
+
+open Probability.RealValued.Bernoulli
+
+-- 100 次试验：频率的最坏风险为 1/400，收缩估计将其降至 1/484。
+example : worstRisk (frequency : Outcome 100 → ℝ) = 1 / 400 ∧
+    worstRisk (shrink : Outcome 100 → ℝ) = 1 / 484 := by
+  have hs : Real.sqrt 100 = 10 := by
+    rw [show (100 : ℝ) = 10 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  rw [frequency_worstRisk (by decide), shrink_worstRisk (by decide)]
+  norm_num [minimaxValue, hs]
+
+-- n = 4 恰好对应均匀先验。这里允许全部实值估计量，不要求无偏。
+example (T : Outcome 4 → ℝ) :
+    1 / 36 ≤ worstRisk T ∧ (worstRisk T = 1 / 36 ↔ T = posteriorMean 1) := by
+  have hs : Real.sqrt 4 = 2 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  have hv : minimaxValue 4 = 1 / 36 := by norm_num [minimaxValue, hs]
+  have hu : (posteriorMean 1 : Outcome 4 → ℝ) = shrink := by
+    simpa only [Nat.cast_ofNat, hs, div_self (by norm_num : (2 : ℝ) ≠ 0)] using
+      posteriorMean_eq_shrink 4
+  rw [← hv, hu]
+  exact ⟨minimax_lower_bound (by decide) T, minimax_iff (by decide) T⟩
+
+-- 最优性要求样本非空。空样本时公式因除零取值为 0，风险并不恒定。
+example : risk 1 (shrink : Outcome 0 → ℝ) = 1 := by
+  unfold risk
+  have he : (fun x : Outcome 0 => (shrink x - 1) ^ 2) = fun _ => (1 : ℝ) := by
+    funext x
+    simp [shrink]
+  rw [he, mean_const]
+
+end Minimax
