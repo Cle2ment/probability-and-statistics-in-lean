@@ -5,6 +5,19 @@
 - **有限离散模型**：用有理数表示权重与随机变量，可精确计算反例和取等情形。
 - **一般概率空间**：用 Mathlib 的测度、积分和实值随机变量证明[弱大数定律](#弱大数定律)和[中心极限定理](#中心极限定理)。
 
+## 按主题查找
+
+[证明总入口](src/Probability.lean) 和 [测试总入口](tests/Check.lean) 只汇总导入。可用 `import Probability` 导入全部证明，也可按主题导入，例如 `import Probability.Decision`。
+
+| 主题 | 证明目录 | 算例、反例与公理检查 |
+|---|---|---|
+| 有限概率、方差与样本 | [Finite](src/Probability/Finite/) | [Check.Finite](tests/Check/Finite.lean) |
+| 大数定律与中心极限定理 | [Limits](src/Probability/Limits/) | [Check.Limits](tests/Check/Limits.lean) |
+| 置信区间与假设检验 | [Inference](src/Probability/Inference/) | [Check.Inference](tests/Check/Inference.lean) |
+| 伯努利模型、似然与估计 | [Bernoulli](src/Probability/Bernoulli/) | [Check.Bernoulli](tests/Check/Bernoulli.lean) |
+| 得分、Fisher 信息量与方差下界 | [Efficiency](src/Probability/Efficiency/) | [Check.Efficiency](tests/Check/Efficiency.lean) |
+| 贝叶斯风险与极小极大估计 | [Decision](src/Probability/Decision/) | [Check.Decision](tests/Check/Decision.lean) |
+
 ## 运行
 
 在 Windows 上可用 `scoop install main/elan` 安装工具链管理器，再打开新终端。
@@ -19,10 +32,13 @@ lake exe cache get Mathlib.Probability.Moments.Variance Mathlib.Probability.Stro
 
 ```powershell
 lake build
-lake env lean tests/Check.lean
+lake test
 ```
 
-第一条命令构建证明库，第二条检查用例并列出定理依赖的公理。
+默认的 `lake build` 只构建证明库，`lake test` 构建全部主题测试，检查算例和公理依赖。
+单独验证一个主题时，运行对应的测试目标，例如 `lake build Check.Decision`。
+修改测试后请用 Lake 重新构建；直接运行 `lake env lean tests/Check.lean` 不会重编译导入的测试文件。
+
 `lean-toolchain` 和 `lake-manifest.json` 固定工具链和依赖版本。
 若只需清理本项目的构建产物，使用 `lake clean probability-and-statistics`，避免清除依赖的预编译文件。
 
@@ -41,10 +57,10 @@ $$
 2. `variance_add` 先把和的均值拆开，再逐项展开中心化后的平方。
 3. `variance_add_of_uncorrelated` 只在协方差为零时消去交叉项，不需要独立性。
 
-[tests/Check.lean](tests/Check.lean) 取一次公平抛硬币的正面指示变量 $X$，令 $Y=X$。
+[验证用例](tests/Check/Finite.lean) 取一次公平抛硬币的正面指示变量 $X$，令 $Y=X$。
 此时 $\operatorname{Var}(X)=1/4$，$\operatorname{Var}(X+X)=1$，而 $\operatorname{Var}(X)+\operatorname{Var}(X)=1/2$。
 其中一个 `example` 证明这两者不等。把它的 `≠` 临时改成 `=`，
-重跑第二条命令即可看到 Lean 拒绝错误命题；试完请改回。
+运行 `lake build Check.Finite` 即可看到 Lean 拒绝错误命题；试完请改回。
 
 ## 独立性与反例
 
@@ -150,7 +166,7 @@ $$
 - `standardized_clt` 用 Lévy 连续性定理推出 $Z_n$ 依分布收敛到标准正态。
   `standardized_cdf` 进一步利用标准正态在单点处概率为零，得到对每个实数 $x$，$\mathbb P(Z_n\le x)\to\Phi(x)$。
 
-[验证用例](tests/Check.lean) 取独立同分布的公平硬币正面指示变量，由 $X^2=X$ 算出方差 $1/4$，
+[验证用例](tests/Check/Limits.lean) 取独立同分布的公平硬币正面指示变量，由 $X^2=X$ 算出方差 $1/4$，
 因此 $2\sqrt n(A_n-1/2)$ 的分布函数趋于 $\Phi$。这里证明的是极限，不是说有限次抛掷就服从正态分布。
 
 ## 总体方差未知时的统计推断
@@ -190,7 +206,7 @@ $$
 当 $S_n=0$ 时，区间只有一个点；Lean 的除零约定却会让学生化统计量等于零。
 所以 `meanInterval_coverage` 直接处理事件 $\lvert\sqrt n(A_n-m)\rvert\le zS_n$，不除以 $S_n$。
 
-[验证用例](tests/Check.lean) 还给出伯努利总体的应用：成功概率 $p$ 在 $(0,1)$ 内，
+[验证用例](tests/Check/Inference.lean) 还给出伯努利总体的应用：成功概率 $p$ 在 $(0,1)$ 内，
 观测频率为 $q$ 时，区间半宽为 $z\sqrt{q(1-q)}/\sqrt n$。即使 $q$ 恰好为 $0$ 或 $1$，区间定义仍然适用。
 
 ## 双侧均值检验
@@ -215,7 +231,7 @@ $$
 - **固定备择成立**：两两独立、同分布且平方可积即可。区间半宽趋于零，而 $\lvert A_n-m_0\rvert$ 趋于正数。
   几乎每条样本路径最终都会一直拒绝 $H_0$，因此功效趋于 $1$，第二类错误率趋于 $0$。这里允许总体方差为零。
 
-[验证用例](tests/Check.lean) 对 $\alpha=1/20$ 选取同一个临界值，验证真实均值与假设值相等时
+[验证用例](tests/Check/Inference.lean) 对 $\alpha=1/20$ 选取同一个临界值，验证真实均值与假设值相等时
 拒绝概率趋于 $5\%$，不等时趋于 $1$。证明不把近似值 $1.96$ 当成精确分位数。
 
 ## 伯努利参数估计
@@ -255,7 +271,7 @@ $$
 | $\sqrt n(Q_n-p)\xrightarrow{d}\mathcal N(0,p(1-p))$ | 相互独立 |
 | $\frac{\sqrt n(Q_n-p)}{\sqrt{p(1-p)}}\xrightarrow{d}\mathcal N(0,1)$ | 相互独立且 $0<p<1$ |
 
-[验证用例](tests/Check.lean) 检查了一阶矩方程与似然极大条件的等价性，以及 $p=1$ 时的退化极限。
+[验证用例](tests/Check/Bernoulli.lean) 检查了一阶矩方程与似然极大条件的等价性，以及 $p=1$ 时的退化极限。
 似然的唯一极大点描述的是固定数据下的参数选择，并不直接证明估计量在所有无偏估计中方差最小。
 
 ## 成功频率的最优性
@@ -292,7 +308,7 @@ $$
 只要在一个内部参数处取等，$T$ 就必须在每份样本上与成功频率完全一致。
 
 这是伯努利模型的有限样本结论，不需要令 $n\to\infty$，也不比较有偏估计量。
-[验证用例](tests/Check.lean) 包括空样本、两次抛掷只看第一次、$100$ 次公平抛掷的方差下界 $1/400$，
+[验证用例](tests/Check/Efficiency.lean) 包括空样本、两次抛掷只看第一次、$100$ 次公平抛掷的方差下界 $1/400$，
 以及只在一点无偏的反例。
 
 ## 平方损失下的极小极大估计
@@ -354,7 +370,7 @@ $$
 因此它在每份样本上的输出都与 $\widetilde p$ 相同。这证明了极小极大估计的唯一性，无需假设无偏。
 
 相比之下，成功频率的最坏风险为 $1/(4n)$，在 $p=1/2$ 处达到。
-[验证用例](tests/Check.lean) 中，$n=100$ 时收缩将最坏风险从 $1/400$ 降至 $1/484$。
+[验证用例](tests/Check/Decision.lean) 中，$n=100$ 时收缩将最坏风险从 $1/400$ 降至 $1/484$。
 空样本不适用上述收缩公式。
 
 ## 版权与许可

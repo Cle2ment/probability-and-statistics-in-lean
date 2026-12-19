@@ -1,0 +1,95 @@
+import Probability.Finite
+
+open Probability
+
+-- 逐项核对公开定理所依赖的公理。
+#print axioms Distribution.mean_add
+#print axioms Distribution.mean_const
+#print axioms Distribution.mean_scale
+#print axioms Distribution.mean_sub
+#print axioms Distribution.mean_centered
+#print axioms Distribution.covariance_add_right
+#print axioms Distribution.variance_scale
+#print axioms Distribution.variance_add
+#print axioms Distribution.variance_add_of_uncorrelated
+#print axioms Distribution.chebyshev
+#print axioms Distribution.chebyshev_sharp
+#print axioms Distribution.Independent.covariance_eq_zero
+#print axioms Distribution.exists_uncorrelated_not_independent
+#print axioms Distribution.exists_pairwise_independent_not_mutually_independent
+#print axioms Distribution.mean_sampleSum
+#print axioms Distribution.variance_sampleSum
+#print axioms Distribution.mean_sampleMean
+#print axioms Distribution.variance_sampleMean
+#print axioms squaredDeviations_sampleMean
+#print axioms Distribution.mean_squaredDeviations
+#print axioms Distribution.mean_sampleVariance
+#print axioms Distribution.sampleMean_tail_le
+#print axioms Distribution.monteCarlo_guarantee
+
+-- 公平硬币：X 取 0、1 各一半。令 Y = X，检验省略协方差项的后果。
+private def coin : Distribution Bool where
+  rows := [⟨false, 1/2, by decide +kernel⟩, ⟨true, 1/2, by decide +kernel⟩]
+  normalized := by decide +kernel
+
+private def X (b : Bool) : Rat := if b then 1 else 0
+
+#eval s!"D(X+X) = {coin.variance (fun b => X b + X b)}，D(X)+D(X) = {coin.variance X + coin.variance X}"
+
+example : coin.variance X = 1/4 := by decide +kernel
+
+example : coin.variance (fun b => X b + X b) = 1 := by decide +kernel
+
+example : coin.variance (fun b => X b + X b) ≠ coin.variance X + coin.variance X := by
+  decide +kernel
+
+-- ε = 1/2 时两种结果都恰好在边界上，因此切比雪夫界取等号。
+example :
+    (1/2 : Rat) ^ 2 * coin.prob (fun b =>
+      coin.centered X b ≤ -(1/2) ∨ 1/2 ≤ coin.centered X b) = coin.variance X := by
+  decide +kernel
+
+-- 单次观测的离差恒为零；此时不能用 n − 1 作分母。
+example : coin.mean (squaredDeviations [X] (sampleMean [X])) = 0 := by decide +kernel
+
+-- 同一枚硬币的结果重复记录两次，均值的方差不会减半。
+example : coin.variance (sampleMean [X, X]) = 1 / 4 := by decide +kernel
+
+-- 最小可校正样本量 n = 2。两次抛掷只有在结果不同时才产生非零离差。
+private def pair : Distribution (Bool × Bool) where
+  rows := [⟨(false, false), 1/4, by decide +kernel⟩, ⟨(false, true), 1/4, by decide +kernel⟩,
+    ⟨(true, false), 1/4, by decide +kernel⟩, ⟨(true, true), 1/4, by decide +kernel⟩]
+  normalized := by decide +kernel
+
+private def flips : List (Bool × Bool → Rat) := [fun ω => X ω.1, fun ω => X ω.2]
+
+private def uncorrected (ω : Bool × Bool) : Rat :=
+  squaredDeviations flips (sampleMean flips) ω / 2
+
+#eval s!"两次独立抛掷：除以 n 的期望 = {pair.mean uncorrected}，除以 n−1 的期望 = {pair.mean (sampleVariance flips)}"
+
+example : pair.mean uncorrected = 1/8 := by decide +kernel
+
+example : pair.mean (sampleVariance flips) = 1/4 := by decide +kernel
+
+-- 直接展开四种等概率结果，证明对任意变换 f、g 都能分解。
+private theorem flips_independent : flips.Pairwise pair.Independent := by
+  simp [flips, List.pairwise_cons]
+  intro f g
+  let avg (a b c d : Rat) := 1/4 * a + (1/4 * b + (1/4 * c + (1/4 * d + 0)))
+  change avg (f 0 * g 0) (f 0 * g 1) (f 1 * g 0) (f 1 * g 1) =
+    avg (f 0) (f 0) (f 1) (f 1) * avg (g 0) (g 1) (g 0) (g 1)
+  unfold avg
+  grind
+
+-- n = 2 恰好满足 v / (δε²) = 2，且失败概率也恰好等于 δ。
+example : pair.prob (fun ω =>
+    sampleMean flips ω - 1/2 ≤ -(1/2) ∨ 1/2 ≤ sampleMean flips ω - 1/2) ≤ 1/2 := by
+  have hμ : ∀ Y ∈ flips, pair.mean Y = 1/2 := by simp [flips]; decide +kernel
+  have hv : ∀ Y ∈ flips, pair.variance Y = 1/4 := by simp [flips]; decide +kernel
+  exact pair.monteCarlo_guarantee (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) hμ hv flips_independent (by decide +kernel)
+
+example : pair.prob (fun ω =>
+    sampleMean flips ω - 1/2 ≤ -(1/2) ∨ 1/2 ≤ sampleMean flips ω - 1/2) = 1/2 := by
+  decide +kernel

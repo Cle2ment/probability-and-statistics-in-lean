@@ -1,5 +1,6 @@
 name = "probability-and-statistics"
 defaultTargets = ["Probability"]
+testDriver = "Check"
 
 [[require]]
 name = "mathlib"
@@ -9,3 +10,7 @@ rev = "v4.37.1"
 [[lean_lib]]
 name = "Probability"
 srcDir = "src"
+
+[[lean_lib]]
+name = "Check"
+srcDir = "tests"
