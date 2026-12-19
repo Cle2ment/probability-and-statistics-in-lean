@@ -106,8 +106,8 @@ open Probability.RealValued MeasureTheory ProbabilityTheory
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
 
 -- 下标从 0 开始。空前缀约定为零，单项前缀就是第一个观测。
-example (X : ℕ → Ω → ℝ) : average X 0 = 0 := by simp [average]
-example (X : ℕ → Ω → ℝ) : average X 1 = X 0 := by simp [average]
+example (X : ℕ → Ω → ℝ) : average X 0 = 0 := by simp [RealValued.average]
+example (X : ℕ → Ω → ℝ) : average X 1 = X 0 := by simp [RealValued.average]
 
 -- 常量序列的方差上界 V = 0：任意正阈值的偏差事件概率都等于零。
 example (c : ℝ) (n : ℕ) (hn : 0 < n) (ε : ℝ) (hε : 0 < ε) :
@@ -181,3 +181,44 @@ example (X : ℕ → Ω → ℝ) (m : ℝ) (ω : Ω) : fluctuation X m 1 ω = X 
   simp [fluctuation, average]
 
 end Fluctuations
+
+#print axioms RealValued.fluctuation_clt
+#print axioms RealValued.standardized_charFun
+#print axioms RealValued.standardized_clt
+#print axioms RealValued.standardized_cdf
+
+section CentralLimit
+
+open Probability.RealValued MeasureTheory ProbabilityTheory Filter
+open scoped Topology
+
+variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+variable {X : ℕ → Ω → ℝ}
+
+-- 零方差不能标准化。未除以标准差的波动量仍有极限，且集中在零点。
+example (h₂ : MemLp (X 0) 2 μ) (hv : variance (X 0) μ = 0)
+    (hi : iIndepFun X μ) (hd : ∀ i, IdentDistrib (X i) (X 0) μ μ) :
+    TendstoInDistribution (fluctuation X (∫ ω, X 0 ω ∂μ)) atTop id
+      (fun _ => μ) (Measure.dirac (0 : ℝ)) := by
+  simpa [hv, gaussianReal_zero_var] using fluctuation_clt h₂ hi hd
+
+-- 正面率为 1/2 的独立同分布指示变量。用 X² = X 推出方差为 1/4，
+-- 再验证标准化分母是 1/2，而不是方差 1/4。
+example (h₂ : MemLp (X 0) 2 μ) (hi : iIndepFun X μ)
+    (hd : ∀ i, IdentDistrib (X i) (X 0) μ μ)
+    (h01 : ∀ ω, X 0 ω = 0 ∨ X 0 ω = 1)
+    (hm : (∫ ω, X 0 ω ∂μ) = 1 / 2) (x : ℝ) :
+    Tendsto (fun n => μ {ω | 2 * fluctuation X (1 / 2) n ω ≤ x})
+      atTop (𝓝 (gaussianReal 0 1 (Set.Iic x))) := by
+  have hsq : (X 0) ^ 2 = X 0 := by
+    funext ω
+    rcases h01 ω with h | h <;> simp [h]
+  have hv : variance (X 0) μ = 1 / 4 := by
+    rw [variance_eq_sub h₂, hsq, hm]
+    norm_num
+  have hs : Real.sqrt (variance (X 0) μ) = 1 / 2 := by
+    rw [hv, show (1 / 4 : ℝ) = (1 / 2 : ℝ) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  have h := standardized_cdf h₂ (by rw [hv]; norm_num) hi hd x
+  simpa only [standardized, hm, hs, div_eq_mul_inv, one_mul, inv_inv, mul_comm] using h
+
+end CentralLimit
