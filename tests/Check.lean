@@ -12,6 +12,9 @@ open Probability
 #print axioms Distribution.variance_add
 #print axioms Distribution.variance_add_of_uncorrelated
 #print axioms Distribution.chebyshev
+#print axioms Distribution.Independent.covariance_eq_zero
+#print axioms Distribution.exists_uncorrelated_not_independent
+#print axioms Distribution.exists_pairwise_independent_not_mutually_independent
 
 -- 公平硬币：X 取 0、1 各一半。令 Y = X，检验省略协方差项的后果。
 private def coin : Distribution Bool where
