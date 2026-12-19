@@ -18,3 +18,4 @@ import Probability.Bernoulli
 import Probability.BernoulliExperiment
 import Probability.BernoulliScore
 import Probability.FisherInformation
+import Probability.CramerRao
