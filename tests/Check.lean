@@ -12,6 +12,7 @@ open Probability
 #print axioms Distribution.variance_add
 #print axioms Distribution.variance_add_of_uncorrelated
 #print axioms Distribution.chebyshev
+#print axioms Distribution.chebyshev_sharp
 #print axioms Distribution.Independent.covariance_eq_zero
 #print axioms Distribution.exists_uncorrelated_not_independent
 #print axioms Distribution.exists_pairwise_independent_not_mutually_independent
