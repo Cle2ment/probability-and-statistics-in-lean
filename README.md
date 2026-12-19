@@ -18,6 +18,7 @@
 | 得分、Fisher 信息量与方差下界 | [Efficiency](src/Probability/Efficiency/) | [Check.Efficiency](tests/Check/Efficiency.lean) |
 | 贝叶斯风险与极小极大估计 | [Decision](src/Probability/Decision/) | [Check.Decision](tests/Check/Decision.lean) |
 | [充分性、完备性与无偏可估性](#有限样本下的无偏可估性) | [Sufficiency](src/Probability/Sufficiency/) | [Check.Sufficiency](tests/Check/Sufficiency.lean) |
+| [一般有限模型与多类别分布](#一般有限模型与多类别分布) | [FiniteModel](src/Probability/Sufficiency/FiniteModel.lean) | [多类别算例](tests/Check/Sufficiency/FiniteModel.lean) |
 
 ## 运行
 
@@ -457,6 +458,34 @@ g(p)=\sum_{r=0}^n a_rp^r
 分组测试：[条件化与严格改进](tests/Check/Sufficiency/Conditional.lean)、
 [最优性与唯一性](tests/Check/Sufficiency/Optimality.lean)、
 [空样本与不可估反例](tests/Check/Sufficiency/Estimability.lean)。
+
+## 一般有限模型与多类别分布
+
+[一般有限模型](src/Probability/Sufficiency/FiniteModel.lean) 只要求样本空间有限、每个参数下的权重非负且总和为 $`1`$。
+参数空间可以是无限集，不同参数也可以给不同样本赋零概率。
+
+给定一组需要相同输出的样本对，称满足这些等式的规则为分组规则。
+若每个估计量 $`T`$ 都有一个不依赖参数的分组规则 $`U`$，对所有分组规则 $`f`$ 和所有参数 $`\theta`$ 满足
+
+```math
+\mathbb E_\theta[(T-U)f]=0,
+```
+
+就能恢复前面的期望保持与平方损失分解。若全体期望还能唯一确定分组规则，则任意无偏的分组规则
+都在每个参数处达到最小方差。这里用的是逐点完备性，不能从某个参数处的零概率事件直接推出逐点相等。
+
+[多类别分布](src/Probability/Sufficiency/CategoricalPair.lean) 给出了一个非伯努利应用。
+从任意有限类别集上的同一分布独立抽取两次，要求交换观测次序时输出不变。对应的分组平均是
+
+```math
+U(a,b)=\frac{T(a,b)+T(b,a)}{2}.
+```
+
+为什么这个分组完备？参数遍历**所有**类别概率向量。先取集中在一个类别上的分布，就能确定所有对角项。
+再取任意两类各占一半的分布，扣除已知的对角项后，就能确定这两类对应的非对角项。
+
+[三类别算例](tests/Check/Sufficiency/FiniteModel.lean) 用第一次观测是否属于指定类别来估计它的概率。
+分组平均后得到两次观测中该类别的频率，它在所有对每个概率向量都无偏的规则中方差最小。
 
 ## 版权与许可
 
