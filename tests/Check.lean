@@ -38,3 +38,11 @@ example :
     (1/2 : Rat) ^ 2 * coin.prob (fun b =>
       coin.centered X b ≤ -(1/2) ∨ 1/2 ≤ coin.centered X b) = coin.variance X := by
   decide +kernel
+
+#print axioms Distribution.mean_sampleSum
+#print axioms Distribution.variance_sampleSum
+#print axioms Distribution.mean_sampleMean
+#print axioms Distribution.variance_sampleMean
+
+-- 同一枚硬币的结果重复记录两次，均值的方差不会减半。
+example : coin.variance (sampleMean [X, X]) = 1 / 4 := by decide +kernel
