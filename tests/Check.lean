@@ -120,3 +120,47 @@ example (c : ℝ) (n : ℕ) (hn : 0 < n) (ε : ℝ) (hε : 0 < ε) :
   simpa using h
 
 end RealMoments
+
+#print axioms RealValued.weakLaw_of_uncorrelated
+#print axioms RealValued.weakLaw_of_independent
+#print axioms RealValued.weakLaw_of_identDistrib
+
+section WeakLaw
+
+open Probability.RealValued MeasureTheory ProbabilityTheory Filter
+variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+
+-- 第一个观测可以是任意中心化的平方可积变量，其余观测恒为零。
+-- 即使第一个观测与其余观测不同分布，方差上界仍足以推出依概率收敛。
+example (Y : Ω → ℝ) (hY : MemLp Y 2 μ) (h0 : (∫ ω, Y ω ∂μ) = 0) :
+    TendstoInMeasure μ (average (fun i => if i = 0 then Y else 0)) atTop (fun _ => 0) := by
+  apply weakLaw_of_independent (V := variance Y μ)
+  · intro i
+    split
+    · exact hY
+    · exact MemLp.zero
+  · intro i
+    split
+    · exact h0
+    · simp
+  · intro i j hij
+    by_cases hi : i = 0
+    · rw [ite_eq_right (show j ≠ 0 from fun hj => hij (hi.trans hj.symm))]
+      exact indepFun_const_right _ 0
+    · rw [ite_eq_right hi]
+      exact indepFun_const_left 0 _
+  · intro i
+    split
+    · exact le_rfl
+    · rw [variance_zero]
+      exact variance_nonneg Y μ
+
+-- 常量也满足一阶矩版本。这里直接验证定理给出的极限就是 c。
+example (c : ℝ) :
+    TendstoInMeasure μ (average (fun _ _ => c)) atTop (fun _ => c) := by
+  have h := weakLaw_of_identDistrib (μ := μ) (X := fun _ _ => c)
+    (integrable_const c) (fun _ _ _ => indepFun_const_left c _)
+    (fun _ => IdentDistrib.refl aemeasurable_const)
+  simpa using h
+
+end WeakLaw
