@@ -5,3 +5,5 @@ import Probability.Testing.Order
 import Probability.Testing.KarlinRubin
 import Probability.Testing.Binomial
 import Probability.Testing.Exact
+import Probability.Testing.Randomization
+import Probability.Testing.Nonexistence
