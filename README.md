@@ -22,6 +22,7 @@
 | [贝叶斯风险与极小极大估计](docs/estimation.md#平方损失下的极小极大估计) | [Decision](src/Probability/Decision/) | [Check.Decision](tests/Check/Decision.lean) |
 | [充分性、完备性与无偏可估性](docs/sufficiency.md) | [Sufficiency](src/Probability/Sufficiency/) | [Check.Sufficiency](tests/Check/Sufficiency.lean) |
 | [最强检验与单侧二项检验](docs/testing.md) | [Testing](src/Probability/Testing/) | [Check.Testing](tests/Check/Testing.lean) |
+| [功效函数的可实现性与最小样本量](paper/README.md) | [Realizability](src/Probability/Testing/Realizability.lean) | [边界算例与公理检查](tests/Check/Testing/Realizability.lean) |
 | [检验反演与精确二项区间](docs/testing.md#检验反演与精确二项区间) | [Confidence](src/Probability/Confidence/) | [Check.Confidence](tests/Check/Confidence.lean) |
 
 用 `import Probability` 导入[全部证明](src/Probability.lean)，也可以只导入一个主题，例如 `import Probability.Testing`。

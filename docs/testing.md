@@ -21,6 +21,9 @@ $(1+5\cdot 3/25)/32=1/20$。[五次抛掷的算例](../tests/Check/Testing/Binom
 [任何固定样本量](../src/Probability/Testing/Randomization.lean)都无法精确达到 $1/20$。
 若只要求不超过这个水平，第一行就是可行的规则。
 
+若把问题反过来，预先指定整条功效曲线，最少需要几次观测才能实现它？
+[配套论文](../paper/README.md)从两次与三次抛掷的差异出发，按成功次数分层，比较允许随机化、保留样本顺序和只看成功总数三种情形。
+
 ## 怎样比较两个检验？
 
 在[有限模型](../src/Probability/Models/Finite.lean)中，记样本 $x$ 在参数 $\theta$ 下的概率为 $f_\theta(x)$。
