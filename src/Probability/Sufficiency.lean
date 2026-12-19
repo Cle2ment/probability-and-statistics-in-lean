@@ -6,3 +6,5 @@ import Probability.Sufficiency.Examples
 import Probability.Sufficiency.Estimability
 import Probability.Sufficiency.NonPolynomial
 import Probability.Sufficiency.NonEstimable
+import Probability.Sufficiency.FiniteModel
+import Probability.Sufficiency.CategoricalPair
